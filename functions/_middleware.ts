@@ -244,7 +244,7 @@ function extractDescription(md: string): string {
   // TL;DR ブロックを優先抽出（GEO 最適化）
   const tldrMatch = md.match(/>\s*\*\*TL;DR[：:]?\*\*\s*[：:]?\s*([^\n]+(?:\n>[^\n]+)*)/);
   if (tldrMatch) {
-    return tldrMatch[1].replace(/\n>\s*/g, ' ').replace(/\*\*/g, '').slice(0, 300);
+    return tldrMatch[1].replace(/\\?\n>\s*/g, ' ').replace(/\*\*/g, '').slice(0, 300);
   }
   // フォールバック: 最初の段落
   const lines = md.split('\n');
@@ -393,7 +393,6 @@ function buildHtmlPage(
   // 2026-11-22: 屋号を X・note と同じ「おじいちゃんの畑」にそろえ、マークに X のアイコンを使う（トンマナ第2版）
   const sitePurpose = `<header class="site-head">
   <a class="brand" href="/"><img src="/static/ojiichan-avatar.jpg" alt="" width="48" height="48"><span><b>${SITE_NAME}</b><small>${SITE_SUBTITLE}</small></span></a>
-  <p class="site-purpose">AIにSNSの投稿を任せたい事業者向けに、1つのXアカウントを6ヶ月自動投稿した実測を公開しています。</p>
 </header>`;
   // いま読んでいるページに aria-current を付ける。週報（/weekly/2026-wNN）は「毎週の実測」の下にあるので、そこを示す
   const navItems: Array<[string, string]> = [
@@ -459,7 +458,8 @@ ${tocItems.map(({ id, label }, index) => NUMBERED_HEADING.test(label)
 ${items.replace(/<li>\s*(<a\b[\s\S]*?<\/a>)\s*<\/li>/gi, '  <p>$1</p>')}
 </aside>
 `,
-  );
+  )
+    .replace(/<blockquote>\s*<p><strong>TL;DR[：:]?<\/strong>\s*/i, '<blockquote>\n<p><strong class="tldr-label">TL;DR</strong>');
   return `<!DOCTYPE html>
 <html lang="ja">
 <head>
