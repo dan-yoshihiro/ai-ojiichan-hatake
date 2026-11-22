@@ -13,6 +13,11 @@
  */
 
 import { marked } from 'marked';
+import { VIEW_CSS } from '../lib/view-css';
+
+// 画面に出す屋号。2026-11-22 に「AI農業先生方式」から X・note と同じ名前にそろえた（検索語として keywords には旧名を残す）
+const SITE_NAME = 'おじいちゃんの畑';
+const SITE_SUBTITLE = 'AIに任せた実測ノート';
 
 const PRODUCTION_PAGES_HOSTNAME = 'ai-ojiichan-system.pages.dev';
 
@@ -234,158 +239,6 @@ function preserveViewInLinks(html: string): string {
   });
 }
 
-// 「畑の観察記録」を企業のリサーチレポートとして整えたエディトリアルデザイン。
-// AIサービスにありがちな青緑のグラデーションや丸いカードを避け、葉色・土色・記録番号で固有性を出す。
-const VIEW_CSS = `
-:root {
-  color-scheme: light;
-  --bg: #f2f3eb;
-  --surface: #fff;
-  --surface-soft: #e8ede3;
-  --ink: #17382b;
-  --text: #3e5148;
-  --muted: #5f7067;
-  --line: #ccd5ca;
-  --line-strong: #aab9ab;
-  --primary: #35664d;
-  --primary-dark: #204c37;
-  --primary-soft: #dce7d9;
-  --accent: #c96336;
-  --accent-soft: #f1dfd2;
-  --sky: #688fa0;
-  --content-width: 960px;
-}
-* { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; background: var(--bg); }
-body {
-  counter-reset: report-section;
-  font-family: "Noto Sans JP", "Hiragino Sans", "Yu Gothic", Meiryo, sans-serif;
-  font-size: 16px;
-  min-height: 100vh;
-  margin: 0;
-  padding: 0 24px 64px;
-  color: var(--text);
-  background: var(--bg);
-  line-height: 1.85;
-  letter-spacing: 0.02em;
-  overflow-wrap: anywhere;
-}
-body > :where(:not(.site-head, .site-nav, .reading-progress, script, .stat-grid, .route-grid, .flow)) {
-  width: min(100%, var(--content-width));
-  margin-left: auto;
-  margin-right: auto;
-}
-body > .stat-grid, body > .route-grid, body > .flow {
-  width: min(100%, var(--content-width));
-  margin-left: auto;
-  margin-right: auto;
-}
-h3, h4, th, .brand, .site-nav a, .route-q, .stat-label, .flow-step strong, .flow-who, .reader-next strong {
-  font-family: "Noto Sans JP", "Hiragino Sans", sans-serif;
-}
-h1, h2 { font-family: "Noto Serif JP", "Yu Mincho", serif; }
-h1, h2, h3, h4 { color: var(--ink); font-weight: 700; letter-spacing: -0.02em; }
-@supports (word-break: auto-phrase) { h1, h2, h3, h4 { word-break: auto-phrase; text-wrap: balance; } }
-h1 { position: relative; font-size: clamp(1.85rem, 3.6vw, 2.65rem); line-height: 1.48; margin-top: 1.1em; margin-bottom: 0.5em; }
-h1::before { display: block; margin-bottom: 1.1rem; color: var(--accent); font-family: "Manrope", sans-serif; font-size: 0.7rem; font-weight: 700; letter-spacing: 0.18em; }
-.home h1::before { content: "FIELD NOTE  /  006 MONTHS"; }
-.article h1::before { content: "OBSERVATION LOG"; }
-h2 { counter-increment: report-section; display: grid; grid-template-columns: 2.6rem 1fr; gap: 0.25em; align-items: baseline; scroll-margin-top: 5rem; font-size: clamp(1.4rem, 3vw, 1.85rem); line-height: 1.5; margin-top: 3.2em; margin-bottom: 1em; padding-bottom: 0.6em; border-bottom: 1px solid var(--line-strong); }
-h2::before { content: counter(report-section, decimal-leading-zero); color: var(--accent); font-family: "Manrope", sans-serif; font-size: 0.65rem; font-weight: 700; letter-spacing: 0.08em; }
-h3 { font-size: 1.15rem; line-height: 1.55; margin-top: 2.2em; margin-bottom: 0.6em; }
-p, ul, ol { margin-top: 0; margin-bottom: 1.2em; }
-li + li { margin-top: 0.35em; }
-li::marker { color: var(--primary); }
-strong { color: var(--ink); font-weight: 700; }
-h1 + p { margin-top: 0; margin-bottom: 2em; color: var(--muted); line-height: 1.7; }
-h1 + p em { font-size: 0.82em; font-style: normal; font-variant-numeric: tabular-nums; }
-pre, code { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 0.86em; }
-pre { padding: 1.2em 1.35em; overflow-x: auto; color: #edf2e9; background: var(--ink); border-radius: 2px; line-height: 1.7; }
-code { padding: 0.12em 0.38em; background: var(--surface-soft); border-radius: 2px; }
-pre code { padding: 0; background: none; }
-table { display: table; width: min(100%, var(--content-width)); max-width: 100%; border-collapse: collapse; margin: 1.5em auto 1.8em; font-size: 0.9em; line-height: 1.65; background: var(--surface); border-top: 2px solid var(--primary); border-bottom: 1px solid var(--line-strong); }
-th, td { min-width: 5.5em; padding: 0.75em 0.9em; border-bottom: 1px solid var(--line); text-align: start; vertical-align: top; font-variant-numeric: tabular-nums; overflow-wrap: normal; }
-th[align="right"], td[align="right"] { text-align: right; }
-th[align="center"], td[align="center"] { text-align: center; }
-th:first-child, td:first-child { min-width: 11em; }
-tr:last-child td { border-bottom: none; }
-th { color: var(--ink); background: var(--surface-soft); white-space: normal; overflow-wrap: anywhere; font-weight: 700; font-size: 0.92em; }
-blockquote { position: relative; margin-top: 1.5em; margin-bottom: 2.3em; padding: 1.35em 1.5em; color: var(--text); background: var(--surface); border: 0; font-size: 0.95em; line-height: 1.85; }
-blockquote p { margin: 0; }
-blockquote strong:first-child { display: block; margin-bottom: 0.35em; color: var(--accent); font-family: "Manrope", sans-serif; font-size: 0.7em; letter-spacing: 0.14em; }
-hr { margin-top: 3em; margin-bottom: 3em; border: none; border-top: 1px solid var(--line); }
-img { display: block; max-width: 100%; height: auto; border: 1px solid var(--line-strong); }
-a { color: var(--primary-dark); text-decoration-thickness: 1px; text-underline-offset: 0.25em; }
-a:hover { color: var(--accent); }
-a:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
-.reading-progress { position: fixed; inset: 0 0 auto; z-index: 20; width: 100%; height: 3px; pointer-events: none; }
-.reading-progress span { display: block; width: 100%; height: 100%; background: var(--accent); transform: scaleX(0); transform-origin: left center; will-change: transform; }
-.site-head { width: min(100%, var(--content-width)); margin: 0 auto; padding: 22px 0 18px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; }
-.brand { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); font-size: 1.05rem; font-weight: 700; letter-spacing: -0.02em; text-decoration: none; }
-.brand::before { content: ""; width: 24px; height: 31px; flex: none; border-radius: 100% 0 100% 0; background: var(--primary); transform: rotate(-38deg); }
-.brand:hover { color: var(--primary-dark); }
-.site-purpose { color: var(--muted); font-size: 0.76rem; line-height: 1.55; margin: 0; flex: 1 1 300px; }
-.site-nav { width: min(100%, var(--content-width)); display: flex; gap: 4px 22px; margin: 0 auto 48px; padding: 12px 0; overflow-x: auto; scrollbar-width: none; font-size: 0.82rem; border-bottom: 1px solid var(--line-strong); }
-.site-nav::-webkit-scrollbar { display: none; }
-.site-nav a { flex: none; padding: 5px 0; color: var(--muted); text-decoration: none; white-space: nowrap; font-weight: 500; transition: color 0.2s ease; }
-.site-nav a:hover { color: var(--ink); }
-.site-nav a[aria-current="page"] { color: var(--primary-dark); font-weight: 700; }
-.page-toc { margin-top: 2.8em; margin-bottom: 3.5em; padding: 1.3em 1.5em 1.5em; background: rgba(251, 252, 247, 0.94); }
-.page-toc summary { display: flex; align-items: center; justify-content: space-between; gap: 1em; color: var(--ink); cursor: pointer; font-weight: 700; list-style: none; }
-.page-toc summary::-webkit-details-marker { display: none; }
-.page-toc summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
-.page-toc summary::after { content: "+"; color: var(--accent); font-family: "Manrope", sans-serif; font-size: 1.1em; font-weight: 600; }
-.page-toc[open] summary::after { content: "−"; }
-.page-toc ol { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.45em 2em; margin: 1.2em 0 0; padding: 0; list-style: none; }
-.page-toc li + li { margin-top: 0; }
-.page-toc a { display: grid; grid-template-columns: 2.2em 1fr; gap: 0.25em; align-items: baseline; padding: 0.3em 0; color: var(--text); text-decoration: none; line-height: 1.55; }
-.page-toc a:hover { color: var(--ink); }
-.page-toc-index { color: var(--accent); font-family: "Manrope", sans-serif; font-size: 0.72em; font-weight: 700; letter-spacing: 0.08em; }
-.reader-next { margin-top: 3em; padding: 1.4em 1.5em; background: var(--surface); border: 0; }
-.reader-next strong { display: block; margin-bottom: 0.4em; color: var(--ink); font-size: 1.05em; }
-.reader-next p { margin: 0.45em 0; line-height: 1.6; }
-.reader-next p a::before { content: "↳ "; color: var(--accent); }
-.view-footer { margin-top: 2.5em; color: var(--muted); font-size: 0.76em; text-align: center; }
-.view-footer a { color: inherit; }
-.stat-grid { list-style: none; padding: 0; margin-top: 2em; margin-bottom: 3em; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
-.stat-grid li + li { margin-top: 0; }
-.stat { position: relative; min-height: 158px; padding: 1.35em 1.15em 1.1em; display: flex; flex-direction: column; justify-content: space-between; gap: 0.7em; color: var(--text); background: rgba(251, 252, 247, 0.94); border: 0; }
-.stat-value { color: var(--ink); font-family: "Manrope", "Noto Sans JP", sans-serif; font-size: 1.75em; font-weight: 700; letter-spacing: -0.04em; line-height: 1.15; font-variant-numeric: tabular-nums; }
-.stat-value small { font-size: 0.45em; font-weight: 600; letter-spacing: 0; }
-.stat-label { color: var(--muted); font-size: 0.74em; line-height: 1.6; font-weight: 500; }
-.flow { list-style: none; padding: 0; margin-top: 1.5em; margin-bottom: 2em; }
-.flow-step { position: relative; display: grid; grid-template-columns: 4em 1fr; column-gap: 1em; padding: 1em 1.1em; background: rgba(251, 252, 247, 0.92); border: 0; }
-.flow li + li { margin-top: 7px; }
-.flow-step strong { grid-column: 2; line-height: 1.5; }
-.flow-step > span:last-child { grid-column: 2; color: var(--muted); font-size: 0.82em; line-height: 1.65; }
-.flow-who { grid-row: 1 / span 2; align-self: center; display: inline-flex; align-items: center; justify-content: center; width: 4em; min-height: 2.2em; color: var(--primary-dark); background: var(--primary-soft); border: 0; font-size: 0.7em; font-weight: 700; letter-spacing: 0.08em; }
-.flow-step.is-human .flow-who { color: #884426; background: var(--accent-soft); }
-.route-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 1.5em; margin-bottom: 2em; }
-.route-card { display: flex; flex-direction: column; gap: 0.7em; min-height: 160px; padding: 1.35em 1.4em; color: var(--text); background: rgba(251, 252, 247, 0.72); border: 0; text-decoration: none; transition: background-color 0.18s ease; }
-.route-card:hover { color: var(--text); background: var(--surface-soft); transform: none; }
-.route-q { color: var(--ink); font-size: 1.02em; font-weight: 700; line-height: 1.65; }
-.route-a { margin-top: auto; color: var(--muted); font-family: "Manrope", "Noto Sans JP", sans-serif; font-size: 0.76em; line-height: 1.55; font-weight: 600; letter-spacing: 0.02em; }
-.route-a::after { content: "  ↗"; color: var(--accent); }
-@media (max-width: 760px) {
-  body { padding-left: 18px; padding-right: 18px; font-size: 15px; }
-  .site-head { padding-top: 18px; }
-  .site-purpose { display: none; }
-  .site-nav { width: calc(100% + 36px); margin-left: -18px; margin-right: -18px; margin-bottom: 36px; padding-left: 18px; padding-right: 3em; -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 3em), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 3em), transparent); }
-  .page-toc { padding: 1.1em 1.2em 1.25em; }
-  .page-toc ol { grid-template-columns: 1fr; }
-  table { display: block; width: 100%; overflow-x: auto; }
-  .stat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75em; }
-  .stat { min-height: 145px; padding: 1em; }
-  .stat-value { font-size: 1.5em; }
-  .route-grid { grid-template-columns: 1fr; }
-  .route-card { min-height: auto; }
-}
-@media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
-  .route-card { transition: none; }
-  .route-card:hover { transform: none; }
-}
-`.trim();
 
 function extractDescription(md: string): string {
   // TL;DR ブロックを優先抽出（GEO 最適化）
@@ -536,9 +389,10 @@ function buildHtmlPage(
   <p><a href="/weekly">毎週の実測（最新週から）</a></p>
   <p><a href="/about">観測範囲と公開方針</a></p>
 </aside>`;
-  // コーポレートサイトらしい一貫した導線にするため、ヘッダーとナビはトップを含む全ページに出す。
+  // ヘッダーとナビはトップを含む全ページに出す。
+  // 2026-11-22: 屋号を X・note と同じ「おじいちゃんの畑」にそろえ、マークに X のアイコンを使う（トンマナ第2版）
   const sitePurpose = `<header class="site-head">
-  <a class="brand" href="/">AI農業先生方式</a>
+  <a class="brand" href="/"><img src="/static/ojiichan-avatar.jpg" alt="" width="48" height="48"><span><b>${SITE_NAME}</b><small>${SITE_SUBTITLE}</small></span></a>
   <p class="site-purpose">AIにSNSの投稿を任せたい事業者向けに、1つのXアカウントを6ヶ月自動投稿した実測を公開しています。</p>
 </header>`;
   // いま読んでいるページに aria-current を付ける。週報（/weekly/2026-wNN）は「毎週の実測」の下にあるので、そこを示す
@@ -571,41 +425,56 @@ ${customReaderNextMatch[1].replace(/<li>\s*(<a\b[\s\S]*?<\/a>)[\s\S]*?<\/li>/gi,
     )
     : html;
   // 記事の h2 から目次を自動生成する。導入文の直後に置き、本文と目次のリンク先を常に同期させる
+  // 原稿の見出しが「0. 今週の目的」のように番号で始まるときは、自動の番号と二重にならないよう印を付ける
+  const NUMBERED_HEADING = /^\d+\.\s/;
   const tocItems: Array<{ id: string; label: string }> = [];
   const htmlWithHeadingIds = htmlWithCustomReaderNext.replace(/<h2([^>]*)>([\s\S]*?)<\/h2>/gi, (_match, attrs: string, headingHtml: string) => {
     const id = `section-${String(tocItems.length + 1).padStart(2, '0')}`;
     const label = headingHtml.replace(/<[^>]*>/g, '').trim();
     tocItems.push({ id, label });
     const cleanAttrs = attrs.replace(/\s+id=(?:"[^"]*"|'[^']*')/i, '');
-    return `<h2${cleanAttrs} id="${id}">${headingHtml}</h2>`;
+    const numbered = NUMBERED_HEADING.test(label) ? ' class="has-number"' : '';
+    return `<h2${cleanAttrs}${numbered} id="${id}">${headingHtml}</h2>`;
   });
   const shouldShowToc = rawPath !== '/index.md' && rawPath !== '/404' && tocItems.length >= 2;
   const pageToc = shouldShowToc
     ? `<details class="page-toc" open>
   <summary>このページの内容</summary>
   <ol>
-${tocItems.map(({ id, label }, index) => `    <li><a href="#${id}"><span class="page-toc-index">${String(index + 1).padStart(2, '0')}</span><span>${label}</span></a></li>`).join('\n')}
+${tocItems.map(({ id, label }, index) => NUMBERED_HEADING.test(label)
+    ? `    <li><a class="has-number" href="#${id}"><span>${label}</span></a></li>`
+    : `    <li><a href="#${id}"><span class="page-toc-index">${String(index + 1).padStart(2, '0')}</span><span>${label}</span></a></li>`).join('\n')}
   </ol>
 </details>`
     : '';
-  const contentHtml = shouldShowToc
+  // 目次を出さないページでも、番号付きの見出しの印は付ける
+  const bodyHtml = shouldShowToc
     ? htmlWithHeadingIds.replace(/<h2\b/i, `${pageToc}\n<h2`)
-    : html;
+    : html.replace(/<h2([^>]*)>(\s*\d+\.\s)/gi, '<h2$1 class="has-number">$2');
+  // 2026-11-22: 週報などの末尾「---」に続くリンクの列を、ほかの記事と同じ「次に読む」の囲みで出す（原稿は変えない）
+  const contentHtml = bodyHtml.replace(
+    /<hr>\s*<ul>((?:\s*<li>\s*<a\b[^>]*>[\s\S]*?<\/a>\s*<\/li>)+)\s*<\/ul>\s*$/,
+    (_match, items: string) => `<aside class="reader-next" aria-label="次に読む記事">
+  <strong>次に読む</strong>
+${items.replace(/<li>\s*(<a\b[\s\S]*?<\/a>)\s*<\/li>/gi, '  <p>$1</p>')}
+</aside>
+`,
+  );
   return `<!DOCTYPE html>
 <html lang="ja">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${safeTitle} — AI農業先生方式</title>
+<title>${safeTitle} — ${SITE_NAME}</title>
 <meta name="description" content="${safeDescription}">
 <meta name="robots" content="index, follow">
 <meta name="google-site-verification" content="fuTMLD_lGpfrl7HahiI0rqBBzo2B6rnSm6qQ5njg3TE">
 <meta name="keywords" content="AI SNS 自動投稿, X 自動投稿, 事業者 SNS 運用, AI ペルソナ運用, X 運用 実測, AI農業先生方式">
 <meta property="og:type" content="article">
-<meta property="og:title" content="${safeTitle} — AI農業先生方式">
+<meta property="og:title" content="${safeTitle} — ${SITE_NAME}">
 <meta property="og:description" content="${safeDescription}">
 <meta property="og:url" content="${escapeHtml(canonicalUrl)}">
-<meta property="og:site_name" content="AI農業先生方式">
+<meta property="og:site_name" content="${SITE_NAME}">
 <meta property="og:locale" content="ja_JP">
 <meta property="og:image" content="${safeShareImageUrl}">
 <meta property="og:image:alt" content="${safeShareImageAlt}">
@@ -620,13 +489,16 @@ ${tocItems.map(({ id, label }, index) => `    <li><a href="#${id}"><span class="
 <script type="application/ld+json">${jsonLd}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700&family=Noto+Sans+JP:wght@400;500;700&family=Noto+Serif+JP:wght@600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@500;600&family=Klee+One:wght@600&family=Zen+Kaku+Gothic+New:wght@500;700&display=swap">
 <style>${VIEW_CSS}</style>
 </head>
 <body class="${rawPath === '/index.md' ? 'home' : 'article'}">
 <div class="reading-progress" aria-hidden="true"><span></span></div>
+<div class="site-top">
 ${sitePurpose}
 ${siteNav}
+<div class="fence" aria-hidden="true"></div>
+</div>
 ${contentHtml}
 ${readerNext}
 <p class="view-footer">
