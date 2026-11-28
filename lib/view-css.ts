@@ -174,6 +174,11 @@ hr:has(+ .reader-next) { display: none; }
   .site-nav { padding-right: 3em; -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 3em), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 3em), transparent); }
   .balcony figcaption { margin-right: 0.6em; margin-left: 0.6em; }
   table { display: block; width: 100%; overflow-x: auto; }
+  /* 文章だけの表は、1列目の折り返し禁止と最後の列の幅取りで真ん中の列が数文字幅に潰れるので、狭い幅では外してどの列も句で折り返す。数字の列がある表は横に流す今のまま */
+  table:not(:has(td[align="right"])) :is(th, td):first-child { min-width: 5em; white-space: normal; }
+  /* 句で割っても収まらない長い句やコード（?utm_source=… など）は、句の途中でも割る */
+  table:not(:has(td[align="right"])) td { word-break: auto-phrase; overflow-wrap: anywhere; }
+  table:not(:has(td[align="right"])) td:last-child:not([align]) { min-width: 6em; }
   .stat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .stat-value { font-size: 1.8em; }
   .route-grid { grid-template-columns: 1fr; }
