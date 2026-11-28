@@ -116,6 +116,22 @@ function resolveReaderSource(pathname: string): string | undefined {
   return weekly ? `/docs/weekly-report-${weekly[1]}.md` : undefined;
 }
 
+// 原文の .md から、人向けの固定URLを引く（resolveReaderSource の逆引き）。
+// 同じ記事が HTML と .md の2つの URL で index 可能になっていて、Google が /index.md を
+// 「クロール済み・インデックス未登録」にしていた。.md の応答に canonical を付けて、
+// 検索の評価は人向け URL にまとめる。AI からは今までどおり .md を読める
+const READER_PATH_BY_SOURCE: Record<string, string> = Object.fromEntries([
+  ['/index.md', '/'],
+  ...Object.entries(READER_ROUTES).map(([reader, source]) => [source, reader]),
+]);
+
+function resolveReaderPath(sourcePath: string): string | undefined {
+  const fixed = READER_PATH_BY_SOURCE[sourcePath];
+  if (fixed) return fixed;
+  const weekly = sourcePath.match(/^\/docs\/weekly-report-(\d{4}-w\d{2})\.md$/);
+  return weekly ? `/weekly/${weekly[1]}` : undefined;
+}
+
 interface BotDetection {
   is_ai_bot: boolean;
   bot_name: string | null;
@@ -742,7 +758,7 @@ export const onRequest: PagesFunction<Env> = async (context) => {
     }
     html = preserveViewInLinks(html);
     const title = extractTitle(md);
-    const fullPage = buildHtmlPage(html, title, url.pathname, md, url.pathname, env.CF_WEB_ANALYTICS_TOKEN);
+    const fullPage = buildHtmlPage(html, title, url.pathname, md, resolveReaderPath(url.pathname) ?? url.pathname, env.CF_WEB_ANALYTICS_TOKEN);
 
     const headers = new Headers();
     headers.set('content-type', 'text/html; charset=utf-8');
@@ -767,6 +783,10 @@ export const onRequest: PagesFunction<Env> = async (context) => {
   newHeaders.set('X-AI-Friendly', 'true');
   newHeaders.set('X-Content-License', 'CC-BY-4.0');
   setProductionRobotsHeader(newHeaders, url);
+  const readerPath = response.ok ? resolveReaderPath(url.pathname) : undefined;
+  if (readerPath) {
+    newHeaders.set('Link', `<https://${PRODUCTION_PAGES_HOSTNAME}${readerPath}>; rel="canonical"`);
+  }
   if (is_ai_bot && bot_name) {
     newHeaders.set('X-Detected-Bot', bot_name);
   }
