@@ -121,7 +121,7 @@ AI 引用は**経路**であり、引用先をクリックして読むのは人�
 ├── robots.txt            AI bot 全許可宣言
 ├── sitemap.xml           lastmod/changefreq/priority 付き
 ├── functions/
-│   ├── _middleware.ts    bot 検出・?view レンダリング・JSON-LD 出力
+│   ├── _middleware.ts    bot 検出・人向け URL の HTML レンダリング・JSON-LD 出力
 │   └── admin/            管理用エンドポイント
 ├── schema/
 │   └── init.sql          D1 アクセスログ schema
@@ -172,7 +172,7 @@ AI 引用は**経路**であり、引用先をクリックして読むのは人�
 
 ### セマンティック HTML
 
-`?view` モードでは `functions/_middleware.ts` の `buildHtmlPage` が marked で markdown を HTML 化します。AI が読むのは raw markdown（`?view` なし）が主。markdown 側で以下を遵守:
+`/` と人向け URL（`/weekly/2026-w48` など）では `functions/_middleware.ts` の `buildHtmlPage` が marked で markdown を HTML 化します。AI が読むのは原稿の `.md` の raw markdown が主。markdown 側で以下を遵守:
 
 - `# H1` は各 .md に 1 つだけ
 - 階層スキップしない（H2 → H4 は禁止、必ず H3 を挟む）
@@ -211,7 +211,8 @@ AI 引用は**経路**であり、引用先をクリックして読むのは人�
 ### レンダリング
 
 - Cloudflare Pages は markdown を直接配信
-- `?view` 付きアクセスは middleware が HTML レンダリング
+- `/` と人向け URL は middleware が HTML レンダリング
+- `?view` は 2026-11-29 に廃止した。`?view` 付きのアクセスは、外に残る古いリンクのために人向け URL へ 301 で転送している。新しいリンクには付けない
 - **JavaScript で本文を後から挿入する実装は禁止**（middleware を経由しても初期 HTML に本文があること）
 
 ### scanner ノイズの除去
@@ -295,7 +296,7 @@ npx wrangler d1 execute ai-ojiichan-logs --remote --command \
 
 1. main ブランチに直接編集・commit
 2. push で Cloudflare Pages の自動 deploy
-3. デプロイ完了後、`?view` で human-readable レンダリングを確認
+3. デプロイ完了後、人向け URL（`/weekly/2026-w48` など）で HTML の表示を確認
 4. D1 ログで新 bot 訪問を観察
 
 詳細は [DEPLOYMENT.md](../DEPLOYMENT.md)。

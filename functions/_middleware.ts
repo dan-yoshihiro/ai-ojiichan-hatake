@@ -4,10 +4,11 @@
  * 役割:
  * 1. 全リクエストを D1 に記録（user-agent から AI bot を検出）
  * 2. `/` を `/index.md` の content で HTML 配信（2026-05-21 変更: 302 redirect を廃止）
- * 3. `?view` クエリ付き .md リクエストを human-readable HTML にレンダリング
+ * 3. 人向け URL（/weekly/2026-w48 など）を、対応する .md から HTML にして返す
+ * 4. `?view` 付きのアクセスを人向け URL へ恒久転送する（2026-11-29 に HTML 表示をやめた）
  *
  * デフォルト挙動: AI 向け raw markdown を text/markdown で返す（/index.md 等への直接アクセス）
- * `/` および `?view` 付き: marked で HTML 化した human-readable ビュー + 構造化データを返す
+ * `/` と人向け URL: marked で HTML 化した human-readable ビュー + 構造化データを返す
  *
  * 詳細: https://developers.cloudflare.com/pages/platform/functions/middleware/
  */
@@ -239,20 +240,6 @@ function isScannerNoisePath(pathname: string): boolean {
     || /^\/\.well-known\/(apple-app-site-association|assetlinks\.json|oauth-authorization-server|openid-configuration)/i.test(pathname)  // モバイルアプリ検証・OAuth/OIDC 探査
     || /^\/(api-docs|asyncapi\.json|postman\.json|build-manifest\.json|_payload\.json|__manifest|_app\/version\.json)($|\?)/i.test(pathname)  // SPA/API doc 探査
     || /^\/(query|__query)($|\?)/i.test(pathname);            // GraphQL 単体 endpoint 探査
-}
-
-// 内部 .md リンクに ?view を付与（view モード継続のため）
-function preserveViewInLinks(html: string): string {
-  return html.replace(/href="([^"]+)"/g, (match, href) => {
-    if (/^(https?:|mailto:|tel:|#)/i.test(href)) return match;
-    if (href.includes('?view')) return match;
-    const [pathOnly] = href.split('#')[0].split('?');
-    if (!pathOnly.endsWith('.md')) return match;
-    const hashPart = href.includes('#') ? '#' + href.split('#')[1] : '';
-    const pathAndQuery = href.split('#')[0];
-    const sep = pathAndQuery.includes('?') ? '&' : '?';
-    return `href="${pathAndQuery}${sep}view${hashPart}"`;
-  });
 }
 
 
@@ -634,10 +621,14 @@ export const onRequest: PagesFunction<Env> = async (context) => {
     })());
   };
 
-  // 旧来の人間向け URL を正規のクエリなし URL へ統合する。
+  // ?view は、.md を人向けに HTML 化する最初の入口だった（2026-05）。人向け URL
+  // （/weekly/2026-w48 など）に置き換わり、サイト内のリンクも sitemap も使わなくなったので、
+  // 2026-11-29 に HTML 表示をやめた。外に残る古いリンクを壊さないよう、人向け URL
+  // （無ければ移転先、それも無ければ ?view を外した同じ URL）へ恒久転送する。
   // UTM 等の他パラメータは引き継ぐ。
-  if (url.pathname === '/about.md' && url.searchParams.has('view')) {
-    const redirectUrl = new URL('/about', url.origin);
+  if (url.searchParams.has('view')) {
+    const destination = resolveReaderPath(url.pathname) ?? LEGACY_REDIRECTS[url.pathname] ?? url.pathname;
+    const redirectUrl = new URL(destination, url.origin);
     url.searchParams.delete('view');
     redirectUrl.search = url.searchParams.toString();
     logRequest(301);
@@ -645,7 +636,7 @@ export const onRequest: PagesFunction<Env> = async (context) => {
   }
 
   // 削除済みの記事は恒久的に対応先へ移転する。クエリ文字列も維持し、
-  // 旧URLの ?view 閲覧や UTM パラメータを失わないようにする。
+  // UTM パラメータを失わないようにする（?view 付きは上で先に転送している）。
   const legacyDestination = LEGACY_REDIRECTS[url.pathname];
   if (legacyDestination) {
     const redirectUrl = new URL(legacyDestination, url.origin);
@@ -691,7 +682,6 @@ export const onRequest: PagesFunction<Env> = async (context) => {
       logRequest(500);
       return new Response('Render error', { status: 500 });
     }
-    html = preserveViewInLinks(html);
     const title = extractTitle(md);
     const fullPage = buildHtmlPage(html, title, '/index.md', md, '/', env.CF_WEB_ANALYTICS_TOKEN);
 
@@ -727,7 +717,6 @@ export const onRequest: PagesFunction<Env> = async (context) => {
       logRequest(500);
       return new Response('Render error', { status: 500 });
     }
-    html = preserveViewInLinks(html);
     const headers = new Headers();
     headers.set('content-type', 'text/html; charset=utf-8');
     headers.set('X-AI-Friendly', 'true');
@@ -742,36 +731,7 @@ export const onRequest: PagesFunction<Env> = async (context) => {
     );
   }
 
-  const isViewMode = url.searchParams.has('view');
   const response = await next();
-
-  // ?view 付き .md は marked で HTML 化
-  if (isViewMode && response.ok && url.pathname.endsWith('.md')) {
-    const md = await response.text();
-    let html: string;
-    try {
-      html = await marked.parse(md, { gfm: true, breaks: false });
-    } catch (err) {
-      console.error('markdown render failed:', err);
-      logRequest(500);
-      return new Response('Render error', { status: 500 });
-    }
-    html = preserveViewInLinks(html);
-    const title = extractTitle(md);
-    const fullPage = buildHtmlPage(html, title, url.pathname, md, resolveReaderPath(url.pathname) ?? url.pathname, env.CF_WEB_ANALYTICS_TOKEN);
-
-    const headers = new Headers();
-    headers.set('content-type', 'text/html; charset=utf-8');
-    headers.set('X-AI-Friendly', 'true');
-    headers.set('X-Content-License', 'CC-BY-4.0');
-    headers.set('X-Markdown-Source', url.pathname);
-    setProductionRobotsHeader(headers, url);
-    if (is_ai_bot && bot_name) {
-      headers.set('X-Detected-Bot', bot_name);
-    }
-    logRequest(200);
-    return new Response(fullPage, { status: 200, headers });
-  }
 
   if (response.status === 404 && wantsHtmlPage(request, url.pathname)) {
     logRequest(404);

@@ -20,7 +20,7 @@ AIにSNSの投稿を任せたい小さな事業者に向けて、家庭菜園の
 
 Cloudflare Pages の運用記録（`/cloudflare-bot-detection` など）は `about.md` から辿れます。
 
-表の左の URL は、人が読むための HTML を返します。原稿の `.md`（`/docs/weekly-report-2026-w48.md` など）を直接開くと Markdown をそのまま返すので、AI やツールからはこちらを読めます。`.md` の URL に `?view` を付けると、同じ原稿を HTML で表示します。AI 向けの案内は `llms.txt` にあります。
+表の左の URL は、人が読むための HTML を返します。原稿の `.md`（`/docs/weekly-report-2026-w48.md` など）を直接開くと Markdown をそのまま返すので、AI やツールからはこちらを読めます。以前は `.md` の URL に `?view` を付けて HTML を表示していましたが、2026-11-29 にやめました。いまは `?view` 付きで来たアクセスを人向けの URL へ恒久転送（301）しています。AI 向けの案内は `llms.txt` にあります。
 
 ## 仕組み
 
@@ -30,7 +30,8 @@ Markdown（index.md / about.md / docs/*.md）
 Cloudflare Pages（main ブランチから自動デプロイ）
   ↓ functions/_middleware.ts
   ├─ / と人向けURL（/weekly/2026-w48 など）は、原稿の .md を marked で HTML にして返す
-  ├─ .md の URL は Markdown のまま返す。?view が付いていれば HTML にする
+  ├─ .md の URL は Markdown のまま返す
+  ├─ ?view 付きのアクセスは人向けURLへ 301 で転送する
   ├─ HTML にはタイトル・説明文・JSON-LD・canonical を付ける
   └─ アクセスを D1（ai-ojiichan-logs）に記録する。ボットと人を分けて数える
 ```
@@ -39,7 +40,7 @@ Cloudflare Pages（main ブランチから自動デプロイ）
 |---|---|
 | `functions/_middleware.ts` | URL の対応づけ、HTML 化、ボットの判定、D1 への記録 |
 | `functions/admin/` | 管理用のエンドポイント |
-| `lib/view-css.ts` | `?view` の見た目 |
+| `lib/view-css.ts` | HTML ページの見た目 |
 | `schema/` | D1 のテーブル定義とビュー |
 | `queries/` | アクセスログの集計クエリ |
 | `static/` | 画像 |

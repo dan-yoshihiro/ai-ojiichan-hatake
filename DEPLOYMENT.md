@@ -101,7 +101,7 @@ cd public-site
 npm install
 ```
 
-`marked` パッケージが `?view` モードでの HTML レンダリングに使われる。
+`marked` パッケージが、`/` と人向け URL（`/weekly/2026-w48` など）の HTML レンダリングに使われる。
 
 ## Step 5. Cloudflare Pages にデプロイ
 
@@ -183,7 +183,7 @@ curl -A "Mozilla/5.0" "https://ai-ojiichan-system.pages.dev/x-impressions-drop" 
 curl -A "Mozilla/5.0" "https://ai-ojiichan-system.pages.dev/weekly/2026-w39"                # 週報（URL から原稿を引く）
 ```
 
-ブラウザで `https://YOUR-SITE.pages.dev/?view` を開くと human-readable レンダリング、`?view` を外すと raw markdown が見える。
+ブラウザで人向け URL（`/x-impressions-drop` など）を開くと HTML、原稿の `.md` を開くと raw markdown が見える。`?view` は 2026-11-29 に廃止し、付けて開くと人向け URL へ 301 で転送される。
 
 ### AI bot ロギング確認
 
@@ -241,7 +241,7 @@ wrangler d1 execute ai-ojiichan-logs --remote --file=queries/gptbot-path-7d.sql
 
 ## ローカルでの表示確認
 
-`?view` モードや middleware の挙動を本番と同じく確認したい場合：
+middleware の挙動を本番と同じく確認したい場合：
 
 ```bash
 cd public-site
@@ -249,9 +249,9 @@ npm install         # 初回のみ
 npx wrangler pages dev . --d1=LOGS_DB
 ```
 
-ブラウザで `http://localhost:8788/` を開くと自動的に `/index.md` にリダイレクト → さらに `?view` を付ければレンダリング表示。
+ブラウザで `http://localhost:8788/` や `http://localhost:8788/weekly/2026-w48` を開くと HTML で表示される。
 
-raw markdown 表示は `?view` を外すだけで切り替わる。
+raw markdown は `http://localhost:8788/index.md` のように原稿の `.md` を直接開く。
 
 ## トラブルシューティング
 
