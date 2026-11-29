@@ -20,7 +20,7 @@ AIにSNSの投稿を任せたい小さな事業者に向けて、家庭菜園の
 
 Cloudflare Pages の運用記録（`/cloudflare-bot-detection` など）は `about.md` から辿れます。
 
-URL の後ろに `?view` を付けると、人が読むための HTML で表示されます。付けないと Markdown をそのまま返すので、AI やツールからはこちらを読めます。AI 向けの案内は `llms.txt` にあります。
+表の左の URL は、人が読むための HTML を返します。原稿の `.md`（`/docs/weekly-report-2026-w48.md` など）を直接開くと Markdown をそのまま返すので、AI やツールからはこちらを読めます。`.md` の URL に `?view` を付けると、同じ原稿を HTML で表示します。AI 向けの案内は `llms.txt` にあります。
 
 ## 仕組み
 
@@ -29,8 +29,9 @@ Markdown（index.md / about.md / docs/*.md）
   ↓ git push
 Cloudflare Pages（main ブランチから自動デプロイ）
   ↓ functions/_middleware.ts
-  ├─ 人向けURL（/weekly/2026-w48 など）を原稿の .md に対応づける
-  ├─ ?view のとき marked で HTML にし、JSON-LD を付ける
+  ├─ / と人向けURL（/weekly/2026-w48 など）は、原稿の .md を marked で HTML にして返す
+  ├─ .md の URL は Markdown のまま返す。?view が付いていれば HTML にする
+  ├─ HTML にはタイトル・説明文・JSON-LD・canonical を付ける
   └─ アクセスを D1（ai-ojiichan-logs）に記録する。ボットと人を分けて数える
 ```
 
