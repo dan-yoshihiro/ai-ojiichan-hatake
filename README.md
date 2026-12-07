@@ -32,6 +32,7 @@ Cloudflare Pages（main ブランチから自動デプロイ）
   ├─ / と人向けURL（/weekly/2026-w48 など）は、原稿の .md を marked で HTML にして返す
   ├─ .md の URL は Markdown のまま返す
   ├─ ?view 付きのアクセスは人向けURLへ 301 で転送する
+  ├─ 人向けURLの末尾スラッシュは外して 301 で転送する
   ├─ HTML にはタイトル・説明文・JSON-LD・canonical を付ける
   └─ アクセスを D1（ai-ojiichan-logs）に記録する。ボットと人を分けて数える
 ```

@@ -6,6 +6,7 @@
  * 2. `/` を `/index.md` の content で HTML 配信（2026-05-21 変更: 302 redirect を廃止）
  * 3. 人向け URL（/weekly/2026-w48 など）を、対応する .md から HTML にして返す
  * 4. `?view` 付きのアクセスを人向け URL へ恒久転送する（2026-11-29 に HTML 表示をやめた）
+ * 5. 人向け URL の末尾スラッシュを外して恒久転送する（2026-12-07: `/about/` などが 404 だった）
  *
  * デフォルト挙動: AI 向け raw markdown を text/markdown で返す（/index.md 等への直接アクセス）
  * `/` と人向け URL: marked で HTML 化した human-readable ビュー + 構造化データを返す
@@ -620,6 +621,14 @@ export const onRequest: PagesFunction<Env> = async (context) => {
       }
     })());
   };
+
+  // 人向け URL に末尾スラッシュが付くと、Pages の静的配信では 404 になる。
+  // Google が /about/ のように拾ったときも、正規の無スラッシュ URL へ寄せる。
+  if (url.pathname.length > 1 && url.pathname.endsWith('/')) {
+    const redirectUrl = new URL(url.pathname.replace(/\/+$/, '') + url.search, url.origin);
+    logRequest(301);
+    return Response.redirect(redirectUrl.toString(), 301);
+  }
 
   // ?view は、.md を人向けに HTML 化する最初の入口だった（2026-05）。人向け URL
   // （/weekly/2026-w48 など）に置き換わり、サイト内のリンクも sitemap も使わなくなったので、
