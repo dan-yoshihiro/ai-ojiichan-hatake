@@ -23,7 +23,16 @@
     "/llms.txt",
     "/llms-full.txt",
     "/robots.txt",
-    "/.well-known/security.txt"
+    "/.well-known/security.txt",
+    "/.claude/*",
+    "/.assetsignore",
+    "/.gitignore",
+    "/lib/*",
+    "/queries/*",
+    "/schema/*",
+    "/package.json",
+    "/package-lock.json",
+    "/wrangler.toml"
   ],
   "exclude": [
     "/static/*"

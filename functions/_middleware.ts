@@ -234,6 +234,11 @@ function isScannerNoisePath(pathname: string): boolean {
     || /^\/env\./i.test(pathname)                             // /env.production 等（dot 無し env 系）
     || /^\/(package(-lock)?\.json|wrangler\.toml|tsconfig\.json|firebase\.json|vercel\.json|asset-manifest\.json|manifest\.json|composer\.json)($|\?)/i.test(pathname)  // 設定ファイル（deploy root 実在分を含む）
     || /^\/(queries|schema)\//i.test(pathname)                // 分析 SQL・DB schema（公開意図なし）
+    // 2026-12-29: リポジトリにある内部ファイル。.assetsignore は Pages では効かず、
+    // _routes.json の include に無い URL はここを通らずに配信される。
+    // 内部ファイルを増やしたら、この判定と _routes.json の両方に足すこと
+    || /^\/(\.claude|lib)(\/|$)/i.test(pathname)
+    || /^\/\.assetsignore$/i.test(pathname)
     // 2026-07-07 第6弾拡張: 7/6 23:26-23:42 の単一 scanner 一括 sweep（20種）を fingerprint
     // 全て 404 だったが D1 記録量削減のため middleware で早期弾き
     || /\.(mjs|cjs)($|\?)/i.test(pathname)                    // vite.config.mjs / next.config.cjs 等

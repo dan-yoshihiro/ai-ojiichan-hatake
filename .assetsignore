@@ -1,3 +1,5 @@
+# 注意: Cloudflare Pages はこのファイルを読まない（2026-12-29 に本番で確認）。
+# 内部ファイルを 404 にしているのは _routes.json の include と functions/_middleware.ts の isScannerNoisePath
 # pages_build_output_dir="." のため、公開しないファイルを静的アセットから外す
 node_modules
 .git
