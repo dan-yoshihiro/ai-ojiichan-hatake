@@ -6,13 +6,15 @@
 > 写真を撮って送る、返信する、翌週の方針を決める仕事は人が担当しました。
 
 <ul class="stat-grid" aria-label="6ヶ月の主な数字">
-  <li class="stat"><span class="stat-value">151<small> / 171日</small></span><span class="stat-label">投稿があった日。空いた日は、人が写真を送れなかった日</span></li>
-  <li class="stat"><span class="stat-value">62%<small> → </small>6%</span><span class="stat-label">定型句「元気な」を含む投稿。言葉の決まりを表にして渡した前後</span></li>
-  <li class="stat"><span class="stat-value">月2<small>ドルほど</small></span><span class="stat-label">X API の費用。生成AIは無料枠の範囲</span></li>
-  <li class="stat"><span class="stat-value">1<small> → </small>211<small>人</small></span><span class="stat-label">フォロワー。2026年4月4日から12月27日まで</span></li>
+  <li class="stat"><span class="stat-value">151<small> / 171日</small></span><span class="stat-label">投稿があった日</span></li>
+  <li class="stat"><span class="stat-value">62%<small> → </small>6%</span><span class="stat-label">決まり文句入りの投稿</span></li>
+  <li class="stat"><span class="stat-value">月2<small>ドルほど</small></span><span class="stat-label">X API の費用</span></li>
+  <li class="stat"><span class="stat-value">1<small> → </small>211<small>人</small></span><span class="stat-label">フォロワー</span></li>
 </ul>
 
 店や教室、農園などで、AIにSNSの投稿を任せて手間を減らしたい人向けのサイトです。任せる前なら、どこまでAIに渡せて何が自分に残るか。任せたあとなら、自動で出しているのに伸びない週にどこを見るか。どちらも、1つのアカウントの実測で確かめられます。
+
+フォロワーは2026年4月4日から12月27日までの変化です。費用は X API の分で、生成AIは無料枠の範囲に収まっています。
 
 ## 知りたいことから選ぶ
 
@@ -60,7 +62,7 @@
 「おじいちゃんの畑」は、AIが農家のおじいちゃんを演じて、2階のベランダで育てている鉢の様子を投稿している X のアカウントです。写真は人が撮って送り、本文はAIがおじいちゃんの口調で書いています。今はミツバと丸型のニンジンを育てています。
 
 <figure class="balcony">
-  <img src="/static/balcony-header.jpg" alt="夕方のベランダに白い柵が続き、トマトやナスの鉢、じょうろが並んでいる絵。Xのアカウント「おじいちゃんの畑」のヘッダー画像。" width="1500" height="500">
+  <img src="/static/ojiichan-avatar.jpg" alt="麦わら帽子をかぶり、トマトを1つ持って笑うおじいちゃんの絵" width="400" height="400">
   <figcaption>ミツバの葉がしっかり育って、水滴が綺麗じゃのう。この調子で、どのくらい大きくなるか楽しみじゃ。<cite>X のおじいちゃん（2026年11月20日の投稿）</cite></figcaption>
 </figure>
 

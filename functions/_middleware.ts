@@ -462,13 +462,15 @@ ${readerNext}
 </div>`;
   let mainHtml: string;
   if (canonicalPath === '/') {
-    // 原稿の先頭（更新日の行と TL;DR）を最初の画面へ組み、残りはそのままの順で広い幅に並べる
+    // 最初の画面は題名・絵・数字だけにする。原稿の先頭（更新日の行と TL;DR）は数字の下に置き、残りはそのままの順で並べる
     const intro = proseHtml.match(/^<p><em>([\s\S]*?)<\/em><\/p>\s*<blockquote>\s*<p>(?:<strong>TL;DR:<\/strong>)?\s*([\s\S]*?)<\/p>\s*<\/blockquote>/);
     const rest = (intro ? proseHtml.slice(intro[0].length) : proseHtml)
+      .replace(/<\/ul>([\s\S]*?)(?=<h2)/, (_match, text: string) =>
+        `</ul>\n<div class="intro">${intro ? `<p>${intro[2]}</p>` : ''}${text}${intro ? `<p class="s">${intro[1]}</p>` : ''}</div>\n`)
       .replace(/<h2/g, '</section>\n<section><h2')
       .replace(/<section>(<h2[^>]*>最新週の数字<\/h2>)([\s\S]*?)<\/section>/, (_match, heading: string, text: string) =>
         `<section>${heading}\n<div class="latest"><div>${text}</div>${followerChart(weeks)}</div></section>`);
-    mainHtml = `${topHero(title, intro?.[1] ?? '', intro?.[2] ?? '')}
+    mainHtml = `${topHero(title)}
 <div class="top"><section>${rest}</section></div>`;
   } else if (head) {
     // 週報は、前後の週と一覧への案内を上下の帯（pager）が持つ。「次に読む」からは同じ行き先を外す
@@ -480,7 +482,7 @@ ${articleProse}
 </section>
 ${head.tail ?? ''}`;
   } else {
-    mainHtml = `${h1Html}
+    mainHtml = `<div class="stage">${h1Html}</div>
 <section class="art plain">
 ${pageToc}
 ${prose}
@@ -519,7 +521,7 @@ ${prose}
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@500;600&family=Klee+One:wght@600&family=Zen+Kaku+Gothic+New:wght@500;700&display=swap">
 <style>${VIEW_CSS}</style>
 </head>
-<body${canonicalPath === '/' ? ' class="p-top"' : head?.bodyClass ? ` class="${head.bodyClass}"` : ''}>
+<body class="${canonicalPath === '/' ? 'p-top' : head ? head.bodyClass ?? 'p-tool' : 'p-plain'}">
 ${siteHeader}
 <main class="in">
 ${mainHtml}
