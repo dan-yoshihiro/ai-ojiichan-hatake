@@ -15,7 +15,7 @@
  */
 
 import { marked } from 'marked';
-import { buildPageHead, parseWeekRows, type WeekRow } from '../lib/page-heads';
+import { buildPageHead, followerChart, topHero, parseWeekRows, type WeekRow } from '../lib/page-heads';
 import { COMMON_JS } from '../lib/page-scripts';
 import { VIEW_CSS } from '../lib/view-css';
 
@@ -402,17 +402,18 @@ function buildHtmlPage(
   <p><a href="/about">観測範囲と公開方針</a></p>
 </aside>`;
   // いま読んでいるページに aria-current を付ける。週報（/weekly/2026-wNN）は「毎週の記録」の下にあるので、そこを示す
-  const navItems: Array<[string, string]> = [
-    ['/ai-x-operation', '任せる前'],
-    ['/x-impressions-drop', '伸びない'],
-    ['/sns-weekly-review', 'シート'],
-    ['/weekly', '毎週の記録'],
+  // 名前は2つに分けておき、スマホでは2行、広い画面では1行で出す
+  const navItems: Array<[string, string, string]> = [
+    ['/ai-x-operation', 'AIに', '任せる前'],
+    ['/x-impressions-drop', '伸びない', 'とき'],
+    ['/sns-weekly-review', '振り返り', 'シート'],
+    ['/weekly', '毎週の', '記録'],
   ];
   const currentAttr = (href: string): string =>
     canonicalPath === href ? ' aria-current="page"' : canonicalPath.startsWith(`${href}/`) ? ' aria-current="true"' : '';
   // スマホでは、この4つが画面の下に固定される
-  const siteHeader = `<header class="in bar"><a class="brand" href="/">${SITE_NAME}</a>
-<nav class="nav" aria-label="主なページ">${navItems.map(([href, label]) => `<a href="${href}"${currentAttr(href)}>${label}</a>`).join('')}</nav></header>`;
+  const siteHeader = `<header class="in bar"><a class="brand" href="/"><img src="/static/ojiichan-avatar.jpg" alt="" width="44" height="44"><span>${SITE_NAME}<small>AIに任せた実測ノート</small></span></a>
+<nav class="nav" aria-label="主なページ">${navItems.map(([href, a, b]) => `<a href="${href}"${currentAttr(href)}><span>${a}</span><span>${b}</span></a>`).join('')}</nav></header>`;
   // Markdownに手書きされた関連記事も、共通の「次に読む」ボックスへ変換する。
   // 記事ごとに選んだリンクだけを表示し、通常の章番号や目次には含めない
   const customReaderNextMatch = html.match(/<h2[^>]*>(?:次に読むページ|あわせて読む)<\/h2>\s*<ul>([\s\S]*?)<\/ul>/i);
@@ -460,11 +461,15 @@ ${proseHtml}
 ${readerNext}
 </div>`;
   let mainHtml: string;
-  if (canonicalPath === '/' && head) {
-    mainHtml = `${head.html}
-<details class="how"><summary>分け方と、分からないこと</summary>
-${prose}
-</details>`;
+  if (canonicalPath === '/') {
+    // 原稿の先頭（更新日の行と TL;DR）を最初の画面へ組み、残りはそのままの順で広い幅に並べる
+    const intro = proseHtml.match(/^<p><em>([\s\S]*?)<\/em><\/p>\s*<blockquote>\s*<p>(?:<strong>TL;DR:<\/strong>)?\s*([\s\S]*?)<\/p>\s*<\/blockquote>/);
+    const rest = (intro ? proseHtml.slice(intro[0].length) : proseHtml)
+      .replace(/<h2/g, '</section>\n<section><h2')
+      .replace(/<section>(<h2[^>]*>最新週の数字<\/h2>)([\s\S]*?)<\/section>/, (_match, heading: string, text: string) =>
+        `<section>${heading}\n<div class="latest"><div>${text}</div>${followerChart(weeks)}</div></section>`);
+    mainHtml = `${topHero(title, intro?.[1] ?? '', intro?.[2] ?? '')}
+<div class="top"><section>${rest}</section></div>`;
   } else if (head) {
     mainHtml = `${head.html}
 <section class="art"><h2>${head.articleTitle ? `<small>くわしい記録</small>${escapeHtml(head.articleTitle)}` : 'くわしい記録'}</h2>
@@ -512,7 +517,7 @@ ${prose}
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@500;600&family=Klee+One:wght@600&family=Zen+Kaku+Gothic+New:wght@500;700&display=swap">
 <style>${VIEW_CSS}</style>
 </head>
-<body${head?.bodyClass ? ` class="${head.bodyClass}"` : ''}>
+<body${canonicalPath === '/' ? ' class="p-top"' : head?.bodyClass ? ` class="${head.bodyClass}"` : ''}>
 ${siteHeader}
 <main class="in">
 ${mainHtml}
@@ -534,7 +539,7 @@ const NOT_FOUND_MD = `# このページは見つかりませんでした
 URLが変わったか、削除されたページです。下の入口から探してください。
 
 <ul class="next">
-<li><a href="/">表示が減った原因を、数字で分ける</a></li>
+<li><a href="/">トップへ戻る</a></li>
 <li><a href="/ai-x-operation">AIに投稿を任せる前に読む</a></li>
 <li><a href="/x-impressions-drop">伸びないとき、先に直す所を選ぶ</a></li>
 <li><a href="/weekly">毎週の数字を見る</a></li>
@@ -717,7 +722,7 @@ export const onRequest: PagesFunction<Env> = async (context) => {
       return new Response('Render error', { status: 500 });
     }
     const title = extractTitle(md);
-    const fullPage = buildHtmlPage(html, title, '/index.md', md, '/', env.CF_WEB_ANALYTICS_TOKEN);
+    const fullPage = buildHtmlPage(html, title, '/index.md', md, '/', env.CF_WEB_ANALYTICS_TOKEN, await loadWeekRows(env, url.origin));
 
     const headers = new Headers();
     headers.set('content-type', 'text/html; charset=utf-8');

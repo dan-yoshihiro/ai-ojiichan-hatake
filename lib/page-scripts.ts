@@ -10,8 +10,8 @@ if(m.matches)t.removeAttribute('open');
 t.addEventListener('click',function(e){if(m.matches&&e.target.closest('a'))t.removeAttribute('open')});
 })();`;
 
-/** トップ: 前の週と今週の4つの数字から、減った原因を回数と届き方に分ける */
-export const TOP_JS = String.raw`(function(){
+/** 伸びないとき: 前の週と今週の4つの数字から、減った原因を回数と届き方に分ける */
+export const SPLIT_JS = String.raw`(function(){
 var $=function(i){return document.getElementById(i)},ids=['n0','n1','v0','v1'],plan='';
 var read=function(i){var s=$(i).value.replace(/[０-９]/g,function(c){return String.fromCharCode(c.charCodeAt(0)-65248)}).replace(/[,，\s]/g,'');return /^\d+$/.test(s)?+s:NaN};
 var f=function(x){return Math.round(x).toLocaleString('ja-JP')};
@@ -21,8 +21,8 @@ function calc(){
  var own=ids.some(function(i){return $(i).value!==$(i).defaultValue});
  $('note').textContent=own?'数字は送信されません':'例：うちの11月の数字';plan='';
  var n0=read('n0'),n1=read('n1'),v0=read('v0'),v1=read('v1');
- if([n0,n1,v0,v1].some(isNaN)||!n0||!v0){$('cmp').style.visibility='hidden';return out('4つの数字を入れると、ここに答えが出ます。','Xのアナリティクスを見ながら、ゆっくりでええ。')}
- $('cmp').style.visibility='visible';
+ if([n0,n1,v0,v1].some(isNaN)||!n0||!v0){$('cmp').style.visibility='hidden';$('carry').hidden=true;return out('4つの数字を入れると、ここに答えが出ます。','Xのアナリティクスを見ながら、ゆっくりでええ。')}
+ $('cmp').style.visibility='visible';$('carry').hidden=false;
  var d=Math.round((1-v1/v0)*100),A=false,B=false,t,s,p='';
  if(!n1){A=true;t='今週は投稿がなく、表示が止まりました。';s='文章の話ではないのう。出せんかったわけを、先に見るんじゃ。';p='文章は変えず、投稿を出せなかった理由を先に片づける'}
  else if(v1>=v0){t='表示は減っていません';s='このまま、同じ調子でええ。'}
@@ -31,10 +31,11 @@ function calc(){
  else{
   var c=Math.log(n1/n0)/Math.log(v1/v0);
   if(c>=.7){A=true;t='投稿回数が減ったぶんです';s='文章は直さんでええ。\n出せんかったわけが先じゃ。';p='文章は変えず、投稿を出せなかった理由を先に片づける'}
-  else if(c<=.3){B=true;t='届き方が減ったぶんです';s='回数は足りとる。\n変えるのは、1つだけじゃ。';p='4つの質問で、届き方が減った所を1つ選ぶ'}
+  else if(c<=.3){B=true;t='届き方が減ったぶんです';s='回数は足りとる。\n変えるのは、1つだけじゃ。'}
   else{A=B=true;t='回数と届き方、両方です';s='まず回数を戻す。\n文章を直すのは、そのあとじゃ。';p='まず投稿の回数を戻す。文章は変えない'}
  }
  if(own)plan=p;
+ var ask=B&&!A&&v1;$('carry').textContent=ask?'4つの質問で、減った所を選ぶ':'来週やることを1つ決める';$('carry').setAttribute('href',ask?'#ask':'/sns-weekly-review');
  bars('ra',n0,n1,A);bars('rb',v0/n0,n1?v1/n1:0,B);out(t,s,v1<v0&&v1&&n1&&d>=5?d:0);
 }
 ids.forEach(function(i){$(i).addEventListener('input',calc)});
