@@ -100,7 +100,7 @@ const POSTED_DAYS: Array<[string, number]> = [
   ['4月', 27], ['5月', 30], ['6月', 30], ['7月', 30], ['8月', 20], ['9月', 14],
 ];
 
-const BEFORE_HTML = `<div class="stage night"><h1><span>AIにXの投稿を任せても、</span><span>人に3つ残りました。</span></h1>
+const BEFORE_HTML = `<div class="stage s-egg"><h1><span>AIにXの投稿を任せても、</span><span>人に3つ残りました。</span></h1>
 <p class="lead">家庭菜園のXアカウントを約6ヶ月、自動で投稿して分かった分担です。</p></div>
 <div class="panel"><ol class="six"><li class="me"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><b>撮る</b><span>人</span></li>
 <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-5L16 4l4 4L9 19z"/><path d="M13 7l4 4"/></svg><b>書く</b><span>AI</span></li>
@@ -195,7 +195,7 @@ ${plan ? `<h2 class="h">次の週に、1つだけ試すこと</h2>\n<p class="on
 export function buildPageHead(path: string, title: string, markdown: string, weeks: WeekRow[]): PageHead | undefined {
   switch (path) {
     case '/ai-x-operation':
-      return { html: BEFORE_HTML, articleTitle: title, bodyClass: 'p-night' };
+      return { html: BEFORE_HTML, articleTitle: title };
     case '/x-impressions-drop':
       return { html: CHECK_HTML, articleTitle: title, script: `${SPLIT_JS}\n${CHECK_JS}` };
     case '/sns-weekly-review':
