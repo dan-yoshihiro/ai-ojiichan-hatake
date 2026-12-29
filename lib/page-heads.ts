@@ -96,14 +96,17 @@ export function followerChart(weeks: WeekRow[]): string {
   return `<figure class="fc"><ol aria-label="週ごとのフォロワー数。${esc(rows[0].date)}は${esc(rows[0].followers)}、${esc(rows[last].date)}は${esc(rows[last].followers)}">${cols}</ol><figcaption><span>${esc(rows[0].date)}</span><span>${esc(rows[last].date)}</span></figcaption><p class="s">週の終わりのフォロワー数</p></figure>`;
 }
 
+// 費用の出典も同じ原稿の「書かせない決まりと、1回だけ起きた事故、かかっている費用」。
 // 月ごとの日数の出典: docs/ai-x-account-6-months.md「人に残ったこと1」。合計は151日
 const POSTED_DAYS: Array<[string, number]> = [
   ['4月', 27], ['5月', 30], ['6月', 30], ['7月', 30], ['8月', 20], ['9月', 14],
 ];
 
-const BEFORE_HTML = `<h1><span>AIに任せても、</span><span>人に3つ残りました。</span></h1>
+const BEFORE_HTML = `<h1><span>AIにXの投稿を任せても、</span><span>人に3つ残りました。</span></h1>
+<p class="lead">家庭菜園のXアカウントを約6ヶ月、自動で投稿して分かった分担です。</p>
 <ol class="six"><li class="me"><b>撮る</b><span>人</span></li><li><b>書く</b><span>AI</span></li><li><b>出す</b><span>自動</span></li><li><b>数える</b><span>自動</span></li><li class="me"><b>返す</b><span>人。案はAI</span></li><li class="me"><b>決める</b><span>人</span></li></ol>
-<p class="s cost">費用は X API が月2ドルほど。生成AIは無料枠の範囲です。</p>
+<h2 class="h">かかった費用</h2>
+<div class="stat fee"><p class="n"><small>月</small>2<small>ドルほど</small></p><p>X API の費用です。5月に確かめたときのペースで、前払いした5ドルを上限にしています。生成AIは無料枠の範囲でした。</p></div>
 <h2 class="h">止まったのは、人の手でした</h2>
 <div class="stat"><div><p class="n">151<small>日 / 171日</small></p><p class="lead">AIは写真が届けば書きます。8月と9月は、写真が届かない日が増えました。</p></div>
 <div><ol class="cols" aria-label="月ごとの、投稿があった日数">${POSTED_DAYS.map(([month, days], i) => `<li${i > 3 ? ' class="low"' : ''}><b>${days}</b><i style="height:${days * 4}px"></i><span>${month}</span></li>`).join('')}</ol><p class="s cost">投稿があった日数。2026年4月〜9月20日</p></div></div>
@@ -182,7 +185,7 @@ function weekHead(id: string, title: string, markdown: string, weeks: WeekRow[])
 <table class="vs"><thead><tr><td></td><th scope="col">前の週</th><th scope="col">この週</th></tr></thead><tbody>${row('フォロワー', (w) => w.followers)}${row('新規 / 離脱', (w) => w.flow)}${row('リプライ数', (w) => w.replies)}${row('リプライの表示', (w) => `${w.exposure}回`)}${row('100回以上表示', (w) => w.hits)}</tbody></table>
 ${plan ? `<h2 class="h">次の週に、1つだけ試すこと</h2>\n<p class="one">${esc(plan)}</p>` : ''}`,
     articleTitle: '',
-    tail: `${pager('前後の週（下）')}\n${nextLinks([['/sns-weekly-review', '自分の週を書く']])}`,
+    tail: pager('前後の週（下）'),
     bodyClass: 'p-week',
   };
 }

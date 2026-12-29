@@ -298,6 +298,15 @@ a.txt{display:inline-flex;align-items:center}
 .ask{margin-top:56px;scroll-margin-top:16px}.ask .h{margin-top:0}
 @media(min-width:760px){.h.first{margin-top:32px}.ask{display:grid;grid-template-columns:1fr 1fr;gap:0 64px;margin-top:80px;border-top:1px solid var(--line);padding-top:48px}.ask .quiz{margin-top:0}}
 .prose .next{padding-left:0;margin-top:32px}.prose .next li+li{margin-top:0}.prose .next a{text-decoration:none}
+/* 押して進む案内は、トップの入口と同じ薄い面にそろえる。読む項目（罫線だけ）と見分けるため */
+.next,.prose .next{border:0;display:grid;gap:8px}
+.next a{background:var(--tint);border:0;border-radius:12px;padding:12px 20px;line-height:1.5;transition:background .15s}
+.next a:hover{background:#E3E8EE}
+.three{counter-reset:n}.three li{counter-increment:n;display:grid;grid-template-columns:32px 1fr}
+.three li::before{content:counter(n);font:600 28px/1.1 var(--num);grid-row:1/3}
+.three li{font-size:20px;line-height:1.5}.three span{font-size:16px;grid-column:2}
+.fee .n small:first-child{font-size:28px;margin:0 4px 0 0}
+@media(min-width:760px){.next,.prose .next{gap:16px}.next a{min-height:72px;padding:12px 24px}.prose .next{grid-template-columns:1fr}.three{margin-top:24px}.fee{align-items:center}.fee .n small:first-child{font-size:40px}}
 /* 本文の後ろの案内 */
 .reader-next{border-top:1.5px solid var(--ink);padding-top:16px;margin-top:64px}
 .reader-next p{border-bottom:1px solid var(--line)}

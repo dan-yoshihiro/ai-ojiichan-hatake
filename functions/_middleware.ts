@@ -471,10 +471,12 @@ ${readerNext}
     mainHtml = `${topHero(title, intro?.[1] ?? '', intro?.[2] ?? '')}
 <div class="top"><section>${rest}</section></div>`;
   } else if (head) {
+    // 週報は、前後の週と一覧への案内を上下の帯（pager）が持つ。「次に読む」からは同じ行き先を外す
+    const articleProse = head.tail ? prose.replace(/\s*<p><a href="\/weekly(?:\/[^"]*)?">[^<]*<\/a><\/p>/g, '') : prose;
     mainHtml = `${head.html}
 <section class="art"><h2>${head.articleTitle ? `<small>くわしい記録</small>${escapeHtml(head.articleTitle)}` : 'くわしい記録'}</h2>
 ${pageToc}
-${prose}
+${articleProse}
 </section>
 ${head.tail ?? ''}`;
   } else {
