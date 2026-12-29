@@ -47,6 +47,10 @@ Thumbs.db
 *.log
 logs/
 
+# 見た目の仕様・設計・見本（制作用。手元にだけ置く。
+# .assetsignore は Pages の配信に効かない可能性があるため、リポジトリに入れない）
+/design/
+
 # 一時ファイル
 *.tmp
 *.bak

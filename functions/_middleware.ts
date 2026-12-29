@@ -15,11 +15,12 @@
  */
 
 import { marked } from 'marked';
+import { buildPageHead, parseWeekRows, type WeekRow } from '../lib/page-heads';
+import { COMMON_JS } from '../lib/page-scripts';
 import { VIEW_CSS } from '../lib/view-css';
 
 // 画面に出す屋号。2026-11-22 に「AI農業先生方式」から X・note と同じ名前にそろえた（検索語として keywords には旧名を残す）
 const SITE_NAME = 'おじいちゃんの畑';
-const SITE_SUBTITLE = 'AIに任せた実測ノート';
 
 const PRODUCTION_PAGES_HOSTNAME = 'ai-ojiichan-system.pages.dev';
 
@@ -351,6 +352,7 @@ function buildHtmlPage(
   markdown: string,
   canonicalPath = rawPath,
   webAnalyticsToken?: string,
+  weeks: WeekRow[] = [],
 ): string {
   const safeTitle = escapeHtml(title);
   const safeRaw = escapeHtml(rawPath);
@@ -368,10 +370,11 @@ function buildHtmlPage(
     ? `<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token":"${escapeHtml(webAnalyticsToken)}"}'></script>`
     : '';
   // 共通の「次に読む」は、本文に自前の案内があるページでは出さない（同じ案内が2回続くため）。
-  // 対象: 「## 次に読む…」「## あわせて読む」の見出し、末尾の「---」に続くリンクの列、入口カード（トップ・404）
+  // 対象: 「## 次に読む…」「## あわせて読む」の見出し、末尾の「---」に続くリンクの列、入口の行（404）、トップ
   const hasOwnNext = /^##\s*(次に読む|あわせて読む)/m.test(markdown)
     || /\n---\s*\n+(?:\s*-\s*\[[^\]]+\]\([^)]+\).*\n?)+\s*$/.test(markdown)
-    || markdown.includes('class="route-grid"');
+    || markdown.includes('class="next"')
+    || canonicalPath === '/';
   // Cloudflare の技術記事は、SNS運用の記事とは読者が違う。共通の案内を出すと話題の離れた記事へ送ることになるので、
   // もう1本の技術記事と、技術の記録を並べた「このサイトについて」だけを案内する
   const techNext = TECH_READER_NEXT[rawPath];
@@ -393,28 +396,18 @@ function buildHtmlPage(
   <p><a href="/weekly">毎週の実測（最新週から）</a></p>
   <p><a href="/about">観測範囲と公開方針</a></p>
 </aside>`;
-  // ヘッダーとナビはトップを含む全ページに出す。
-  // 2026-11-22: 屋号を X・note と同じ「おじいちゃんの畑」にそろえ、マークに X のアイコンを使う（トンマナ第2版）
-  const sitePurpose = `<header class="site-head">
-  <a class="brand" href="/"><img src="/static/ojiichan-avatar.jpg" alt="" width="48" height="48"><span><b>${SITE_NAME}</b><small>${SITE_SUBTITLE}</small></span></a>
-</header>`;
-  // いま読んでいるページに aria-current を付ける。週報（/weekly/2026-wNN）は「毎週の実測」の下にあるので、そこを示す
+  // いま読んでいるページに aria-current を付ける。週報（/weekly/2026-wNN）は「毎週の記録」の下にあるので、そこを示す
   const navItems: Array<[string, string]> = [
-    ['/', 'トップ'],
-    ['/ai-x-operation', 'AIにどこまで任せられるか'],
-    ['/x-impressions-drop', '伸びないときの見方'],
-    ['/sns-weekly-review', '週1回の振り返りシート'],
-    ['/weekly', '毎週の実測'],
-    ['/about', 'このサイトについて'],
+    ['/ai-x-operation', '任せる前'],
+    ['/x-impressions-drop', '伸びない'],
+    ['/sns-weekly-review', 'シート'],
+    ['/weekly', '毎週の記録'],
   ];
-  const isCurrent = (href: string): boolean =>
-    href === '/' ? canonicalPath === '/' : canonicalPath === href || canonicalPath.startsWith(`${href}/`);
-  // スマホではナビが横スクロールになり、後ろのほうのページだと印の付いた項目が画面外に出る。
-  // 読み込み時にナビの中だけを横にずらして、いまの項目を中央に寄せる（本文には触れない）
-  const siteNav = `<nav class="site-nav" aria-label="サイト内ナビゲーション">
-${navItems.map(([href, label]) => `  <a href="${href}"${isCurrent(href) ? ' aria-current="page"' : ''}>${label}</a>`).join('\n')}
-</nav>
-<script>(function(){var n=document.querySelector('.site-nav'),c=n&&n.querySelector('[aria-current]');if(c&&n.scrollWidth>n.clientWidth){n.scrollLeft=c.offsetLeft-n.offsetLeft-(n.clientWidth-c.offsetWidth)/2;}})();</script>`;
+  const currentAttr = (href: string): string =>
+    canonicalPath === href ? ' aria-current="page"' : canonicalPath.startsWith(`${href}/`) ? ' aria-current="true"' : '';
+  // スマホでは、この4つが画面の下に固定される
+  const siteHeader = `<header class="in bar"><a class="brand" href="/">${SITE_NAME}</a>
+<nav class="nav" aria-label="主なページ">${navItems.map(([href, label]) => `<a href="${href}"${currentAttr(href)}>${label}</a>`).join('')}</nav></header>`;
   // Markdownに手書きされた関連記事も、共通の「次に読む」ボックスへ変換する。
   // 記事ごとに選んだリンクだけを表示し、通常の章番号や目次には含めない
   const customReaderNextMatch = html.match(/<h2[^>]*>(?:次に読むページ|あわせて読む)<\/h2>\s*<ul>([\s\S]*?)<\/ul>/i);
@@ -427,43 +420,61 @@ ${customReaderNextMatch[1].replace(/<li>\s*(<a\b[\s\S]*?<\/a>)[\s\S]*?<\/li>/gi,
 </aside>`,
     )
     : html;
-  // 記事の h2 から目次を自動生成する。導入文の直後に置き、本文と目次のリンク先を常に同期させる
-  // 原稿の見出しが「0. 今週の目的」のように番号で始まるときは、自動の番号と二重にならないよう印を付ける
-  const NUMBERED_HEADING = /^\d+\.\s/;
+  // 記事の h2 から目次を自動生成し、本文と目次のリンク先を常に同期させる
   const tocItems: Array<{ id: string; label: string }> = [];
   const htmlWithHeadingIds = htmlWithCustomReaderNext.replace(/<h2([^>]*)>([\s\S]*?)<\/h2>/gi, (_match, attrs: string, headingHtml: string) => {
     const id = `section-${String(tocItems.length + 1).padStart(2, '0')}`;
-    const label = headingHtml.replace(/<[^>]*>/g, '').trim();
-    tocItems.push({ id, label });
-    const cleanAttrs = attrs.replace(/\s+id=(?:"[^"]*"|'[^']*')/i, '');
-    const numbered = NUMBERED_HEADING.test(label) ? ' class="has-number"' : '';
-    return `<h2${cleanAttrs}${numbered} id="${id}">${headingHtml}</h2>`;
+    tocItems.push({ id, label: headingHtml.replace(/<[^>]*>/g, '').trim() });
+    return `<h2${attrs.replace(/\s+id=(?:"[^"]*"|'[^']*')/i, '')} id="${id}">${headingHtml}</h2>`;
   });
-  const shouldShowToc = rawPath !== '/index.md' && rawPath !== '/404' && tocItems.length >= 2;
-  const pageToc = shouldShowToc
-    ? `<details class="page-toc" open>
-  <summary>このページの内容</summary>
-  <ol>
-${tocItems.map(({ id, label }, index) => NUMBERED_HEADING.test(label)
-    ? `    <li><a class="has-number" href="#${id}"><span>${label}</span></a></li>`
-    : `    <li><a href="#${id}"><span class="page-toc-index">${String(index + 1).padStart(2, '0')}</span><span>${label}</span></a></li>`).join('\n')}
-  </ol>
-</details>`
+  const pageToc = tocItems.length >= 2
+    ? `<details class="toc" open><summary>目次</summary><ul>
+${tocItems.map(({ id, label }) => `<li><a href="#${id}">${label}</a></li>`).join('\n')}
+</ul></details>`
     : '';
-  // 目次を出さないページでも、番号付きの見出しの印は付ける
-  const bodyHtml = shouldShowToc
-    ? htmlWithHeadingIds.replace(/<h2\b/i, `${pageToc}\n<h2`)
-    : html.replace(/<h2([^>]*)>(\s*\d+\.\s)/gi, '<h2$1 class="has-number">$2');
-  // 2026-11-22: 週報などの末尾「---」に続くリンクの列を、ほかの記事と同じ「次に読む」の囲みで出す（原稿は変えない）
-  const contentHtml = bodyHtml.replace(
-    /<hr>\s*<ul>((?:\s*<li>\s*<a\b[^>]*>[\s\S]*?<\/a>\s*<\/li>)+)\s*<\/ul>\s*$/,
-    (_match, items: string) => `<aside class="reader-next" aria-label="次に読む記事">
+  const bodyHtml = htmlWithHeadingIds
+    // 2026-11-22: 週報などの末尾「---」に続くリンクの列を、ほかの記事と同じ「次に読む」で出す（原稿は変えない）
+    .replace(
+      /<hr>\s*<ul>((?:\s*<li>\s*<a\b[^>]*>[\s\S]*?<\/a>\s*<\/li>)+)\s*<\/ul>\s*$/,
+      (_match, items: string) => `<aside class="reader-next" aria-label="次に読む記事">
   <strong>次に読む</strong>
 ${items.replace(/<li>\s*(<a\b[\s\S]*?<\/a>)\s*<\/li>/gi, '  <p>$1</p>')}
 </aside>
 `,
-  )
-    .replace(/<blockquote>\s*<p><strong>TL;DR[：:]?<\/strong>\s*/i, '<blockquote>\n<p><strong class="tldr-label">TL;DR</strong>');
+    )
+    // 列の多い表は、表の中だけを横に流す（キーボードでも動かせるように tabindex を付ける）
+    .replace(/<table>/g, '<div class="tw" tabindex="0" role="group" aria-label="表"><table>')
+    .replace(/<\/table>/g, '</table></div>');
+  // 主なページは「最初の画面」を先に出し、原稿の全文をその下に置く。それ以外は原稿の題名から始める
+  const head = buildPageHead(canonicalPath, title, markdown, weeks);
+  const h1Match = bodyHtml.match(/<h1[^>]*>[\s\S]*?<\/h1>/i);
+  const h1Html = h1Match ? h1Match[0] : `<h1>${safeTitle}</h1>`;
+  const proseHtml = (h1Match ? bodyHtml.replace(h1Match[0], '') : bodyHtml).trim();
+  const prose = `<div class="prose">
+${proseHtml}
+${readerNext}
+</div>`;
+  let mainHtml: string;
+  if (canonicalPath === '/' && head) {
+    mainHtml = `${head.html}
+<details class="how"><summary>分け方と、分からないこと</summary>
+${prose}
+</details>`;
+  } else if (head) {
+    mainHtml = `${head.html}
+<section class="art"><h2>${head.articleTitle ? `<small>くわしい記録</small>${escapeHtml(head.articleTitle)}` : 'くわしい記録'}</h2>
+${pageToc}
+${prose}
+</section>
+${head.tail ?? ''}`;
+  } else {
+    mainHtml = `${h1Html}
+<section class="art plain">
+${pageToc}
+${prose}
+</section>`;
+  }
+  const scripts = [pageToc && canonicalPath !== '/' ? COMMON_JS : '', head?.script ?? ''].filter(Boolean);
   return `<!DOCTYPE html>
 <html lang="ja">
 <head>
@@ -496,19 +507,16 @@ ${items.replace(/<li>\s*(<a\b[\s\S]*?<\/a>)\s*<\/li>/gi, '  <p>$1</p>')}
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@500;600&family=Klee+One:wght@600&family=Zen+Kaku+Gothic+New:wght@500;700&display=swap">
 <style>${VIEW_CSS}</style>
 </head>
-<body class="${rawPath === '/index.md' ? 'home' : 'article'}">
-<div class="reading-progress" aria-hidden="true"><span></span></div>
-<div class="site-top">
-${sitePurpose}
-${siteNav}
-<div class="fence" aria-hidden="true"></div>
-</div>
-${contentHtml}
-${readerNext}
-<p class="view-footer">
-  CC-BY 4.0 / 著者: @ojiichan_hatake / <a href="${safeRaw}">Markdown版を読む</a>
-</p>
-<script>(function(){var b=document.querySelector('.reading-progress span'),toc=document.querySelector('.page-toc'),busy=false,mobile=matchMedia('(max-width: 760px)');if(toc&&mobile.matches)toc.removeAttribute('open');function update(){var d=document.documentElement,m=d.scrollHeight-innerHeight,p=m>0?scrollY/m:0;b.style.transform='scaleX('+Math.max(0,Math.min(1,p))+')';busy=false;}function request(){if(!busy){busy=true;requestAnimationFrame(update);}}if(toc)toc.addEventListener('click',function(event){var target=event.target;if(mobile.matches&&target instanceof Element&&target.closest('a'))toc.removeAttribute('open');});addEventListener('scroll',request,{passive:true});addEventListener('resize',request);update();})();</script>
+<body${head?.bodyClass ? ` class="${head.bodyClass}"` : ''}>
+${siteHeader}
+<main class="in">
+${mainHtml}
+</main>
+<footer class="foot"><div class="in">
+<a href="/about">このサイトについて・技術の記録</a>
+<p class="s">CC-BY 4.0 / 著者: @ojiichan_hatake / <a href="${safeRaw}">Markdown版を読む</a></p>
+</div></footer>
+${scripts.map((js) => `<script>${js}</script>`).join('\n')}
 ${webAnalyticsBeacon}
 </body>
 </html>`;
@@ -520,13 +528,25 @@ const NOT_FOUND_MD = `# このページは見つかりませんでした
 
 URLが変わったか、削除されたページです。下の入口から探してください。
 
-<div class="route-grid">
-  <a class="route-card" href="/"><span class="route-q">トップページ</span><span class="route-a">サイトの全体と6ヶ月の数字</span></a>
-  <a class="route-card" href="/ai-x-operation"><span class="route-q">AIにどこまで任せられて、何が人に残るか</span><span class="route-a">仕組み・費用・事故</span></a>
-  <a class="route-card" href="/x-impressions-drop"><span class="route-q">自動で投稿しているのに伸びない</span><span class="route-a">直す前に見る4項目</span></a>
-  <a class="route-card" href="/weekly"><span class="route-q">毎週の実測</span><span class="route-a">最新週から</span></a>
-</div>
+<ul class="next">
+<li><a href="/">表示が減った原因を、数字で分ける</a></li>
+<li><a href="/ai-x-operation">AIに投稿を任せる前に読む</a></li>
+<li><a href="/x-impressions-drop">伸びないとき、先に直す所を選ぶ</a></li>
+<li><a href="/weekly">毎週の数字を見る</a></li>
+</ul>
 `;
+
+// 週報の数字は docs/weekly-reports.md の表1か所に置き、一覧と各週の「最初の画面」の両方がここから読む。
+// 読めなかったときは空にして、原稿だけのページを返す
+async function loadWeekRows(env: Env, origin: string): Promise<WeekRow[]> {
+  try {
+    const response = await env.ASSETS.fetch(new URL(READER_ROUTES['/weekly'], origin).toString());
+    return response.ok ? parseWeekRows(await response.text()) : [];
+  } catch (err) {
+    console.error('weekly table load failed:', err);
+    return [];
+  }
+}
 
 async function buildNotFoundResponse(webAnalyticsToken?: string): Promise<Response> {
   const html = await marked.parse(NOT_FOUND_MD, { gfm: true, breaks: false });
@@ -726,6 +746,9 @@ export const onRequest: PagesFunction<Env> = async (context) => {
       logRequest(500);
       return new Response('Render error', { status: 500 });
     }
+    const weeks = url.pathname === '/weekly'
+      ? parseWeekRows(md)
+      : url.pathname.startsWith('/weekly/') ? await loadWeekRows(env, url.origin) : [];
     const headers = new Headers();
     headers.set('content-type', 'text/html; charset=utf-8');
     headers.set('X-AI-Friendly', 'true');
@@ -735,7 +758,7 @@ export const onRequest: PagesFunction<Env> = async (context) => {
     if (is_ai_bot && bot_name) headers.set('X-Detected-Bot', bot_name);
     logRequest(200);
     return new Response(
-      buildHtmlPage(html, extractTitle(md), readerSourcePath, md, url.pathname, env.CF_WEB_ANALYTICS_TOKEN),
+      buildHtmlPage(html, extractTitle(md), readerSourcePath, md, url.pathname, env.CF_WEB_ANALYTICS_TOKEN, weeks),
       { status: 200, headers },
     );
   }

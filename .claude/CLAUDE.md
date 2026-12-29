@@ -120,6 +120,11 @@ AI 引用は**経路**であり、引用先をクリックして読むのは人�
 ├── llms-full.txt         全記事を1ファイルに連結
 ├── robots.txt            AI bot 全許可宣言
 ├── sitemap.xml           lastmod/changefreq/priority 付き
+├── lib/
+│   ├── page-heads.ts     主なページの「最初の画面」（道具・質問・シート・週の比較）
+│   ├── page-scripts.ts   最初の画面の JavaScript（該当ページにだけ埋め込む）
+│   └── view-css.ts       見た目の全部（変えたら 404.html も書き出し直す）
+├── design/               見た目の仕様・設計・見本（Git の対象外。手元にだけある）
 ├── functions/
 │   ├── _middleware.ts    bot 検出・人向け URL の HTML レンダリング・JSON-LD 出力
 │   └── admin/            管理用エンドポイント
@@ -212,6 +217,7 @@ AI 引用は**経路**であり、引用先をクリックして読むのは人�
 
 - Cloudflare Pages は markdown を直接配信
 - `/` と人向け URL は middleware が HTML レンダリング
+- 主なページは、最初の画面（`lib/page-heads.ts`）の下に原稿の全文を出す。週の数字は `docs/weekly-reports.md` の表だけに書けば、一覧と各週の画面の両方に出る
 - `?view` は 2026-11-29 に廃止した。`?view` 付きのアクセスは、外に残る古いリンクのために人向け URL へ 301 で転送している。新しいリンクには付けない
 - **JavaScript で本文を後から挿入する実装は禁止**（middleware を経由しても初期 HTML に本文があること）
 
@@ -333,3 +339,4 @@ npx wrangler d1 execute ai-ojiichan-logs --remote --command \
 - 2026-07-09: 「READER_FIRST」原則を追加（想定読者=SNS運用に悩む個人運用者・質問起点設計・内部コードネーム排除・略語初出説明）。なお 2026-05-21 の「refactor sprint を組まない」判断の前提（bot 訪問1日1〜2件）は、GPTBot 定期全量取得・Bingbot 来訪などで変化しており、質問起点への再構成を実施中
 - 2026-07-09: **主目的を反転**（「AI 参照が第一・人間副次」→「人に有益が第一・AI 引用はその結果」）。経路分離方針を撤回し、X 等からの人の導線・被リンクを解禁。根拠は geo-learnings-2 学び7
 - 2026-10-04: 想定読者を「SNS 運用に悩む個人運用者」から「AI で SNS の投稿を回したい小さな事業者」へ変更。全ページの導入・ナビ・llms.txt をこの読者に合わせて見直した。Cloudflare の2記事は残すが、トップとナビからは外して about の「技術の記録」から辿る
+- 2026-12-29: 読むサイトから使うサイトへリニューアル。トップを「表示回数が減った原因を、回数と届き方に分ける道具」にし、主な4ページと週報に最初の画面を付けた。決まりは手元の design/design.md（Git の対象外）

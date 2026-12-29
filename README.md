@@ -10,9 +10,9 @@ AIにSNSの投稿を任せたい小さな事業者に向けて、家庭菜園の
 
 | URL | 原稿 | 内容 |
 |---|---|---|
-| `/` | `index.md` | サイトの入口と最新週の数字 |
+| `/` | `index.md` | 表示回数が減った原因を、投稿の回数と届き方に分ける道具 |
 | `/ai-x-operation` | `docs/ai-x-account-6-months.md` | AIに任せたことと人に残った仕事、費用 |
-| `/x-impressions-drop` | `docs/x-impressions-drop.md` | インプレッションやフォロワーが減ったときに見る4項目 |
+| `/x-impressions-drop` | `docs/x-impressions-drop.md` | 先に直す所を選ぶ4つの質問と、減ったときに見る4項目 |
 | `/sns-weekly-review` | `docs/weekly-review-template.md` | 週1回の振り返りシートと記入例 |
 | `/weekly` | `docs/weekly-reports.md` | 週報の一覧 |
 | `/weekly/2026-w48` など | `docs/weekly-report-2026-w48.md` など | 週ごとの振り返り |
@@ -65,8 +65,8 @@ D1 を使うので、初回は `npm run d1:create` と `npm run d1:init` でデ�
 週報を1本足すときは、次の6か所をまとめて直します。
 
 1. `docs/weekly-report-YYYY-wNN.md` を足す
-2. `docs/weekly-reports.md` の最新週と表
-3. `index.md` の「最新週の数字」
+2. `docs/weekly-reports.md` の最新週と表（一覧の棒と、各週の「前の週との比較」は、この表から自動で出る）
+3. `index.md` の冒頭にある「最新の観測週」
 4. `about.md` と `docs/x-impressions-drop.md` の最新週の記述
 5. `llms.txt` の一覧
 6. `sitemap.xml` に URL を足し、直したページの `<lastmod>` を更新する
