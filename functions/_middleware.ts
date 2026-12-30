@@ -352,6 +352,14 @@ const TECH_READER_NEXT: Record<string, string> = {
     '<a href="/cloudflare-bot-detection">Cloudflare Pages でボットと自分のアクセスを除外する方法：「人間」の35%は機械だった</a>',
 };
 
+// 自前の案内がないページの「次に読む」。いま読んでいるページは外して出す
+const COMMON_READER_NEXT: Array<[string, string]> = [
+  ['/x-impressions-drop', '投稿しているのに伸びないとき、先に直す所を選ぶ'],
+  ['/sns-weekly-review', '5分で終わる週1回の振り返りシート'],
+  ['/ai-x-operation', 'AIにXの投稿をどこまで任せられるか'],
+  ['/weekly', '毎週の実測'],
+];
+
 function buildHtmlPage(
   html: string,
   title: string,
@@ -377,10 +385,11 @@ function buildHtmlPage(
     ? `<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token":"${escapeHtml(webAnalyticsToken)}"}'></script>`
     : '';
   // 共通の「次に読む」は、本文に自前の案内があるページでは出さない（同じ案内が2回続くため）。
-  // 対象: 「## 次に読む…」「## あわせて読む」の見出し、末尾の「---」に続くリンクの列、入口の行（404）、トップ
+  // 対象: 「## 次に読む…」「## あわせて読む」の見出し、末尾の「---」に続くリンクの列、入口の行（404）、絵つきの入口（このサイトについて）、トップ
   const hasOwnNext = /^##\s*(次に読む|あわせて読む)/m.test(markdown)
     || /\n---\s*\n+(?:\s*-\s*\[[^\]]+\]\([^)]+\).*\n?)+\s*$/.test(markdown)
     || markdown.includes('class="next"')
+    || markdown.includes('class="route-grid"')
     || canonicalPath === '/';
   // Cloudflare の技術記事は、SNS運用の記事とは読者が違う。共通の案内を出すと話題の離れた記事へ送ることになるので、
   // もう1本の技術記事と、技術の記録を並べた「このサイトについて」だけを案内する
@@ -397,11 +406,7 @@ function buildHtmlPage(
     : `<hr>
 <aside class="reader-next" aria-label="次に読む記事">
   <strong>次に読む</strong>
-  <p><a href="/ai-x-operation">AIにXの投稿をどこまで任せられるか：人に残った3つの仕事と費用</a></p>
-  <p><a href="/x-impressions-drop">自動で投稿しているのに伸びないとき、投稿を直す前に見る4項目</a></p>
-  <p><a href="/sns-weekly-review">5分で終わる週1回の振り返りシート</a></p>
-  <p><a href="/weekly">毎週の実測（最新週から）</a></p>
-  <p><a href="/about">観測範囲と公開方針</a></p>
+${COMMON_READER_NEXT.filter(([href]) => href !== canonicalPath).map(([href, label]) => `  <p><a href="${href}">${label}</a></p>`).join('\n')}
 </aside>`;
   // いま読んでいるページに aria-current を付ける。週報（/weekly/2026-wNN）は「毎週の記録」の下にあるので、そこを示す
   // 絵記号はスマホの下のメニューだけに出す
@@ -414,7 +419,7 @@ function buildHtmlPage(
   const currentAttr = (href: string): string =>
     canonicalPath === href ? ' aria-current="page"' : canonicalPath.startsWith(`${href}/`) ? ' aria-current="true"' : '';
   // スマホでは、この4つが画面の下に固定される
-  const siteHeader = `<header class="in bar"><a class="brand" href="/"><img src="/static/ojiichan-avatar.jpg" alt="" width="44" height="44"><span>${SITE_NAME}</span></a>
+  const siteHeader = `<header class="in bar"><a class="brand" href="/"><img src="/static/brand-mark.svg" alt="" width="44" height="44"><span>${SITE_NAME}</span></a>
 <nav class="nav" aria-label="主なページ">${navItems.map(([href, label, icon]) => `<a href="${href}"${currentAttr(href)}><svg viewBox="0 0 24 24" aria-hidden="true">${icon}</svg>${label}</a>`).join('')}</nav></header>`;
   // Markdownに手書きされた関連記事も、共通の「次に読む」ボックスへ変換する。
   // 記事ごとに選んだリンクだけを表示し、通常の章番号や目次には含めない
@@ -456,12 +461,13 @@ ${items.replace(/<li>\s*(<a\b[\s\S]*?<\/a>)\s*<\/li>/gi, '  <p>$1</p>')}
   const head = buildPageHead(canonicalPath, title, markdown, weeks);
   const h1Match = bodyHtml.match(/<h1[^>]*>[\s\S]*?<\/h1>/i);
   const h1Html = h1Match ? h1Match[0] : `<h1>${safeTitle}</h1>`;
-  // リンクだけの行には solo を付け、下線を引かない（文の途中のリンクだけ下線で見分ける）
-  const proseHtml = (h1Match ? bodyHtml.replace(h1Match[0], '') : bodyHtml).trim()
-    .replace(/<(p|li)>(\s*)<a (?![^>]*class=)([^>]*>(?:(?!<\/a>)[\s\S])*<\/a>)(\s*)<\/\1>/g, '<$1>$2<a class="solo" $3$4</$1>');
+  // リンクだけの行には solo を付け、下線を引かない（文の途中のリンクだけ下線で見分ける）。共通の「次に読む」にも同じ見た目を付ける
+  const markSolo = (part: string): string =>
+    part.replace(/<(p|li)>(\s*)<a (?![^>]*class=)([^>]*>(?:(?!<\/a>)[\s\S])*<\/a>)(\s*)<\/\1>/g, '<$1>$2<a class="solo" $3$4</$1>');
+  const proseHtml = markSolo((h1Match ? bodyHtml.replace(h1Match[0], '') : bodyHtml).trim());
   const prose = `<div class="prose">
 ${proseHtml}
-${readerNext}
+${markSolo(readerNext)}
 </div>`;
   let mainHtml: string;
   if (canonicalPath === '/') {
@@ -531,7 +537,7 @@ ${siteHeader}
 ${markPhrases(mainHtml)}
 </main>
 <footer class="foot"><div class="in">
-<div class="who"><a class="brand" href="/"><img src="/static/ojiichan-avatar.jpg" alt="" width="40" height="40"><span>${SITE_NAME}</span></a>
+<div class="who"><a class="brand" href="/"><img src="/static/brand-mark.svg" alt="" width="40" height="40"><span>${SITE_NAME}</span></a>
 <p data-w>AIにXの投稿を任せて、<wbr>できたことと、<wbr>人に残ったことの記録。</p></div>
 <ul class="pages">${navItems.map(([href, label]) => `<li><a href="${href}">${label}</a></li>`).join('')}</ul>
 <ul><li><a href="/about">このサイトについて</a></li><li><a href="https://x.com/ojiichan_hatake">X @ojiichan_hatake</a></li><li><a href="${safeRaw}">Markdown版</a></li></ul>

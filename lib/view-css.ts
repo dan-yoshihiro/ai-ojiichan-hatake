@@ -577,4 +577,51 @@ p:has(>.solo){margin-top:24px}
 /* スマホの案内ボタンは、カードと同じ幅いっぱい。文は中央、矢印は右端 */
 @media(max-width:759px){:not(.reader-next)>p>.solo{display:flex;justify-content:center;position:relative;min-height:56px;padding:12px 44px}:not(.reader-next)>p>.solo::after{position:absolute;right:18px;top:50%;margin-top:-9px}}
 @media(max-width:759px){.duo pre{padding:12px;font-size:14px}.latest .fc{margin-top:40px}}
+/* 注意：点を付けて、どこからが次の項目かを示す。下層の箇条書きと同じ形 */
+.top section:last-child>ul:not(.stat-grid){list-style:disc;padding-left:24px;gap:8px}.top section:last-child>ul:not(.stat-grid)>li{display:list-item;padding:0!important}.top section:last-child>ul:not(.stat-grid)>li::marker{color:var(--link)}
+.top section:last-child>p+ul:not(.stat-grid){margin-top:12px!important}
+@media(min-width:760px){.top>section:last-child>h2{grid-row:1/5}.top>section:last-child>h2+ul{padding-top:8px}}
+/* 分担の図の名札：左端に色の欄を作り、作業の名前と見分ける。顔と色は、入口の絵のおじいちゃん（紺）とロボット（薄紫）と同じ */
+@media(min-width:960px){
+ .flow{grid-template-columns:112px .85fr .9fr 1fr 1.1fr 1.1fr}
+ .flow::before,.flow::after{display:grid;place-content:center;text-align:center;padding:68px calc(100% - 112px) 0 0;font-size:16px;line-height:24px;background-size:56px,112px 100%!important;background-position:28px calc(50% - 16px),0 0!important}
+ .flow::before{color:#fff;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' fill='none' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='32' cy='38' r='19' fill='%23fff'/%3E%3Cpath d='M17 24c0-11 6-18 15-18s15 7 15 18z' fill='%23F3DCAE'/%3E%3Cpath d='M7 27c16-5 34-5 50 0' stroke='%23F3DCAE' stroke-width='6'/%3E%3Ccircle cx='25.500' cy='39' r='2.500' fill='%230A1A4A'/%3E%3Ccircle cx='38.500' cy='39' r='2.500' fill='%230A1A4A'/%3E%3Cpath d='M26 47c4 4 8 4 12 0' stroke='%230A1A4A' stroke-width='2.600'/%3E%3C/svg%3E"),linear-gradient(var(--ink),var(--ink))}
+ .flow::after{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' fill='none' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M32 18V9' stroke='%230A1A4A' stroke-width='3'/%3E%3Ccircle cx='32' cy='8' r='4' fill='%23E07C6A' stroke='%230A1A4A' stroke-width='2.500'/%3E%3Cpath d='M5 32v9M59 32v9' stroke='%230A1A4A' stroke-width='3'/%3E%3Crect x='11' y='18' width='42' height='36' rx='10' fill='%23fff' stroke='%230A1A4A' stroke-width='3'/%3E%3Ccircle cx='24' cy='34' r='3.500' fill='%234A6BD0'/%3E%3Ccircle cx='40' cy='34' r='3.500' fill='%234A6BD0'/%3E%3Cpath d='M25 44h14' stroke='%230A1A4A' stroke-width='2.600'/%3E%3C/svg%3E"),linear-gradient(var(--past),var(--past))}
+ .flow-step.is-human{padding-top:28px}
+ .flow-step:nth-child(1){grid-column:2}.flow-step:nth-child(2){grid-column:3}.flow-step:nth-child(3){grid-column:4}.flow-step:nth-child(4){grid-column:5}.flow-step:nth-child(5){grid-column:6}.flow-step:nth-child(6){grid-column:3/6}
+}
+/* 絵つきの入口：絵と文を1枚のカードにし、丸い矢印を付ける。矢印のあるカードは押せる、ないカードは読むだけ */
+:root{--go:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232F55BD' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14M13 6l6 6-6 6'/%3E%3C/svg%3E");--go-on:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14M13 6l6 6-6 6'/%3E%3C/svg%3E")}
+.route-grid{gap:16px}.next,.prose .next{gap:16px}
+.route-card,.next a{grid-template-columns:104px 1fr 36px;gap:2px 14px;align-content:center;padding-right:16px;border:1px solid var(--line);border-radius:12px;background:#fff;overflow:hidden;transition:border-color .15s,box-shadow .15s}
+.route-card::before,.next a::before{height:100%;min-height:96px;border-radius:0}
+.route-card::after,.next a::after{content:"";display:block;grid-column:3;width:36px;height:36px;margin:0;border:0;border-radius:50%;transform:none;background:var(--auto) var(--go) center/18px no-repeat;transition:background-color .15s}
+.route-card::after{grid-row:1/3;align-self:center}.route-card .route-q{padding-top:14px}.route-card .route-a{padding-bottom:14px}
+.route-card:hover,.next a:hover{border-color:var(--link);box-shadow:var(--lift);background:#fff}.route-card:hover::before,.next a:hover::before{opacity:1}
+.route-card:hover::after,.next a:hover::after{background-color:var(--link);background-image:var(--go-on)}
+@media(min-width:760px){
+ .route-grid,.prose .route-grid{gap:24px}.next,.prose .next{gap:24px}
+ .route-card,.next a{grid-template-columns:1fr 36px;gap:0 12px;padding:0 20px 0 0}
+ .route-card::before,.next a::before{grid-column:1/-1;height:auto;min-height:0;margin:0 -20px 0 0;border-radius:0}
+ .route-card>span{margin-left:20px}.route-card .route-q{padding-top:18px}.route-card .route-a{padding-bottom:20px}
+ .route-card::after{grid-column:2;grid-row:2/4}.next a::after{grid-column:2}
+ .next a{padding-bottom:18px;row-gap:18px}.next a>*{margin-left:20px}
+}
+/* 横いっぱいに並んだカードの下のボタンは中央。文章に続くボタンは、文章と同じ左 */
+.top section:not(:last-child)>ul:not(.stat-grid)+p:has(>.solo),.wend>p{max-width:none;text-align:center}
+@media(min-width:960px){.flow{grid-template-columns:112px .8fr .85fr 1.05fr 1.1fr 1.1fr}.flow-step:nth-child(1){padding-right:4px}}
+/* スマホの入口：絵は切らずに全体を見せ、文の欄を広く取る */
+@media(max-width:759px){.route-card,.next a{grid-template-columns:88px 1fr 28px;gap:2px 10px;padding-right:12px;font-size:16px}.route-q{font-size:16px}.route-card::before,.next a:not([href="/"])::before{background:var(--auto) var(--e) center/auto 60px no-repeat}.route-card::after,.next a::after{width:28px;height:28px;background-size:15px}}
+/* PCのメニュー：いまいるページは、文字の後ろに淡い青を敷いて示す */
+@media(min-width:760px){.nav{gap:6px;margin-right:-15px}.bar .nav a{min-height:44px;padding:0 15px;border-radius:8px;transition:color .15s,background .15s}.nav a[aria-current]::after{display:none}.bar .nav a:hover{background:#fff}.bar .nav a[aria-current]{background:#E1E9FA;color:var(--link)}}
+@media(min-width:760px) and (max-width:959px){.nav{gap:2px;margin-right:-10px}.bar .nav a{padding:0 10px}}
+/* PCの入口：絵が中央にあるので、文も中央。矢印は右端 */
+@media(min-width:760px){.route-card,.next a{position:relative;grid-template-columns:1fr;padding-right:0;text-align:center}.route-card::before,.next a::before{margin-right:0}.route-card>span,.next a>*{margin:0 56px}.next a{font-size:16px}.route-card::after,.next a::after{position:absolute;right:16px;bottom:14px}.route-card::after{bottom:26px}}
+@media(min-width:760px) and (max-width:959px){.route-card>span,.next a>*{margin:0 44px}.route-card::after,.next a::after{width:28px;height:28px;right:10px;background-size:15px}}
+@media(min-width:760px) and (max-width:959px){.next a{font-size:15px}.next a>*{margin:0 34px}.next a::after{width:24px;height:24px;right:8px;background-size:14px}}
+@media(min-width:960px){.art.plain>.prose:first-child .next a>*{margin:0 40px}.art.plain>.prose:first-child .next a::after{width:28px;height:28px;right:10px;background-size:15px}}
+.next li{display:grid}@media(min-width:760px){.next a{grid-template-rows:auto 1fr;align-content:stretch}}
+/* サイト名：字は見出しと同じゴシック、顔は入口の絵と同じ線画。描き込んだ顔の絵は、大きく出る所だけに使う */
+.brand{gap:10px;font-family:var(--sans)}.brand span,.foot .brand span{font-size:17px;font-weight:700;letter-spacing:.03em}
+@media(min-width:760px){.brand{gap:12px}.brand img{width:44px;height:44px}.brand span,.foot .brand span{font-size:19px}}
 `.trim();
