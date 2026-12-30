@@ -17,7 +17,9 @@
 import { marked } from 'marked';
 import { buildPageHead, followerChart, topHero, parseWeekRows, type WeekRow } from '../lib/page-heads';
 import { COMMON_JS } from '../lib/page-scripts';
+import { dressTables } from '../lib/tables';
 import { VIEW_CSS } from '../lib/view-css';
+import { markPhrases } from '../lib/phrase';
 
 // 画面に出す屋号。2026-11-22 に「AI農業先生方式」から X・note と同じ名前にそろえた（検索語として keywords には旧名を残す）
 const SITE_NAME = 'おじいちゃんの畑';
@@ -402,18 +404,18 @@ function buildHtmlPage(
   <p><a href="/about">観測範囲と公開方針</a></p>
 </aside>`;
   // いま読んでいるページに aria-current を付ける。週報（/weekly/2026-wNN）は「毎週の記録」の下にあるので、そこを示す
-  // 名前は2つに分けておき、スマホでは2行、広い画面では1行で出す
+  // 絵記号はスマホの下のメニューだけに出す
   const navItems: Array<[string, string, string]> = [
-    ['/ai-x-operation', 'AIに', '任せる前'],
-    ['/x-impressions-drop', '伸びない', 'とき'],
-    ['/sns-weekly-review', '振り返り', 'シート'],
-    ['/weekly', '毎週の', '記録'],
+    ['/ai-x-operation', 'AIに任せる前', '<path d="M4 5h16v11h-9l-5 4v-4H4z"/><path d="M9 10.5h6"/>'],
+    ['/x-impressions-drop', '伸びないとき', '<path d="M4 6l6 6 3-3 7 7"/><path d="M20 11v5h-5"/>'],
+    ['/sns-weekly-review', '振り返りシート', '<rect x="5" y="3.5" width="14" height="17" rx="2"/><path d="M8.5 9l1.2 1.2L12 8M14.5 9h1.5M8.5 15l1.2 1.2L12 14M14.5 15h1.5"/>'],
+    ['/weekly', '毎週の記録', '<path d="M4 20h16M7 16v-4M12 16V5M17 16V9"/>'],
   ];
   const currentAttr = (href: string): string =>
     canonicalPath === href ? ' aria-current="page"' : canonicalPath.startsWith(`${href}/`) ? ' aria-current="true"' : '';
   // スマホでは、この4つが画面の下に固定される
-  const siteHeader = `<header class="in bar"><a class="brand" href="/"><img src="/static/ojiichan-avatar.jpg" alt="" width="44" height="44"><span>${SITE_NAME}<small>AIに任せた実測ノート</small></span></a>
-<nav class="nav" aria-label="主なページ">${navItems.map(([href, a, b]) => `<a href="${href}"${currentAttr(href)}><span>${a}</span><span>${b}</span></a>`).join('')}</nav></header>`;
+  const siteHeader = `<header class="in bar"><a class="brand" href="/"><img src="/static/ojiichan-avatar.jpg" alt="" width="44" height="44"><span>${SITE_NAME}</span></a>
+<nav class="nav" aria-label="主なページ">${navItems.map(([href, label, icon]) => `<a href="${href}"${currentAttr(href)}><svg viewBox="0 0 24 24" aria-hidden="true">${icon}</svg>${label}</a>`).join('')}</nav></header>`;
   // Markdownに手書きされた関連記事も、共通の「次に読む」ボックスへ変換する。
   // 記事ごとに選んだリンクだけを表示し、通常の章番号や目次には含めない
   const customReaderNextMatch = html.match(/<h2[^>]*>(?:次に読むページ|あわせて読む)<\/h2>\s*<ul>([\s\S]*?)<\/ul>/i);
@@ -448,41 +450,43 @@ ${items.replace(/<li>\s*(<a\b[\s\S]*?<\/a>)\s*<\/li>/gi, '  <p>$1</p>')}
 </aside>
 `,
     )
-    // 列の多い表は、表の中だけを横に流す（キーボードでも動かせるように tabindex を付ける）
-    .replace(/<table>/g, '<div class="tw" tabindex="0" role="group" aria-label="表"><table>')
-    .replace(/<\/table>/g, '</table></div>');
+    // 列の多い表は、表の中だけを横に流す（キーボードでも動かせるように tabindex を付ける）。文章の表はスマホで縦に積む
+    .replace(/<table>[\s\S]*?<\/table>/g, dressTables);
   // 主なページは「最初の画面」を先に出し、原稿の全文をその下に置く。それ以外は原稿の題名から始める
   const head = buildPageHead(canonicalPath, title, markdown, weeks);
   const h1Match = bodyHtml.match(/<h1[^>]*>[\s\S]*?<\/h1>/i);
   const h1Html = h1Match ? h1Match[0] : `<h1>${safeTitle}</h1>`;
-  const proseHtml = (h1Match ? bodyHtml.replace(h1Match[0], '') : bodyHtml).trim();
+  // リンクだけの行には solo を付け、下線を引かない（文の途中のリンクだけ下線で見分ける）
+  const proseHtml = (h1Match ? bodyHtml.replace(h1Match[0], '') : bodyHtml).trim()
+    .replace(/<(p|li)>(\s*)<a (?![^>]*class=)([^>]*>(?:(?!<\/a>)[\s\S])*<\/a>)(\s*)<\/\1>/g, '<$1>$2<a class="solo" $3$4</$1>');
   const prose = `<div class="prose">
 ${proseHtml}
 ${readerNext}
 </div>`;
   let mainHtml: string;
   if (canonicalPath === '/') {
-    // 最初の画面は題名・絵・数字だけにする。原稿の先頭（更新日の行と TL;DR）は数字の下に置き、残りはそのままの順で並べる
+    // 最初の画面は題名・絵・数字だけにする。原稿の先頭の TL;DR は meta description だけに使い、更新日の行はいちばん下の「注意」に置く
     const intro = proseHtml.match(/^<p><em>([\s\S]*?)<\/em><\/p>\s*<blockquote>\s*<p>(?:<strong>TL;DR:<\/strong>)?\s*([\s\S]*?)<\/p>\s*<\/blockquote>/);
     const rest = (intro ? proseHtml.slice(intro[0].length) : proseHtml)
-      .replace(/<\/ul>([\s\S]*?)(?=<h2)/, (_match, text: string) =>
-        `</ul>\n<div class="intro">${intro ? `<p>${intro[2]}</p>` : ''}${text}${intro ? `<p class="s">${intro[1]}</p>` : ''}</div>\n`)
       .replace(/<h2/g, '</section>\n<section><h2')
       .replace(/<section>(<h2[^>]*>最新週の数字<\/h2>)([\s\S]*?)<\/section>/, (_match, heading: string, text: string) =>
         `<section>${heading}\n<div class="latest"><div>${text}</div>${followerChart(weeks)}</div></section>`);
     mainHtml = `${topHero(title)}
-<div class="top"><section>${rest}</section></div>`;
+<div class="top"><section>${rest}${intro ? `<p class="s">${intro[1]}</p>` : ''}</section></div>`;
   } else if (head) {
-    // 週報は、前後の週と一覧への案内を上下の帯（pager）が持つ。「次に読む」からは同じ行き先を外す
-    const articleProse = head.tail ? prose.replace(/\s*<p><a href="\/weekly(?:\/[^"]*)?">[^<]*<\/a><\/p>/g, '') : prose;
+    // 週報は、前後の週と一覧への案内を上の案内と下のカード（wnav・wend）が持つ。「次に読む」からは同じ行き先を外す
+    const ownProse = head.prose ? head.prose(prose) : prose;
+    const articleProse = head.tail ? ownProse.replace(/\s*<p><a (?:class="solo" )?href="\/weekly(?:\/[^"]*)?">[^<]*<\/a><\/p>/g, '') : ownProse;
     mainHtml = `${head.html}
 <section class="art"><h2>${head.articleTitle ? `<small>くわしい記録</small>${escapeHtml(head.articleTitle)}` : 'くわしい記録'}</h2>
-${pageToc}
+${head.prose ? head.prose(pageToc) : pageToc}
 ${articleProse}
 </section>
 ${head.tail ?? ''}`;
   } else {
-    mainHtml = `<div class="stage">${h1Html}</div>
+    // 技術の記録は題名が長い。トップと同じく「：」の後ろを副題に分け、字を小さくする
+    const plainH1 = h1Html.replace(/^(<h1[^>]*>)([^：]+)：([\s\S]+)<\/h1>$/, '$1$2<small>$3</small></h1>');
+    mainHtml = `<div class="stage${title.length > 24 ? ' long' : ''}">${plainH1}</div>
 <section class="art plain">
 ${pageToc}
 ${prose}
@@ -524,11 +528,14 @@ ${prose}
 <body class="${canonicalPath === '/' ? 'p-top' : head ? head.bodyClass ?? 'p-tool' : 'p-plain'}">
 ${siteHeader}
 <main class="in">
-${mainHtml}
+${markPhrases(mainHtml)}
 </main>
 <footer class="foot"><div class="in">
-<a href="/about">このサイトについて・技術の記録</a>
-<p class="s">CC-BY 4.0 / 著者: @ojiichan_hatake / <a href="${safeRaw}">Markdown版を読む</a></p>
+<div class="who"><a class="brand" href="/"><img src="/static/ojiichan-avatar.jpg" alt="" width="40" height="40"><span>${SITE_NAME}</span></a>
+<p data-w>AIにXの投稿を任せて、<wbr>できたことと、<wbr>人に残ったことの記録。</p></div>
+<ul class="pages">${navItems.map(([href, label]) => `<li><a href="${href}">${label}</a></li>`).join('')}</ul>
+<ul><li><a href="/about">このサイトについて</a></li><li><a href="https://x.com/ojiichan_hatake">X @ojiichan_hatake</a></li><li><a href="${safeRaw}">Markdown版</a></li></ul>
+<p class="s">CC-BY 4.0</p>
 </div></footer>
 ${scripts.map((js) => `<script>${js}</script>`).join('\n')}
 ${webAnalyticsBeacon}
@@ -568,7 +575,7 @@ async function buildNotFoundResponse(webAnalyticsToken?: string): Promise<Respon
     .replace('<meta name="robots" content="index, follow">', '<meta name="robots" content="noindex">')
     .replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>\n?/, '')
     .replace(/<link rel="(?:alternate|canonical)"[^>]*>\n?/g, '')
-    .replace(/ \/ <a href="\/404">Markdown版を読む<\/a>/, '');
+    .replace(/<li><a href="\/404">Markdown版<\/a><\/li>/, '');
   return new Response(page, {
     status: 404,
     headers: { 'content-type': 'text/html; charset=utf-8', 'X-Robots-Tag': 'noindex' },

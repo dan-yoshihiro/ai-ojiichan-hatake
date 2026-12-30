@@ -1,6 +1,6 @@
 # Cloudflare Web Analytics にデータが表示されない・ページビューが0のとき：Cloudflare Pages Functions の HTML にビーコンが無かった
 
-*最終更新: 2026-10-11*
+*最終更新: 2026-12-07*
 
 > **TL;DR:** Cloudflare Web Analytics にデータが表示されない、ページビューが0のまま、というときの確認手順です。私はサイトを登録しただけで、計測できているつもりでした。登録は JS Snippet を自分で貼る方式で、Pages Functions が組み立てる HTML には誰もスニペットを入れていませんでした。数字が出ないときは、設定画面より先に実際の応答 HTML を `curl` で確かめます。入っていなければ、HTML を組み立てる関数に `<script>` を1か所足せば済みます。
 
