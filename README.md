@@ -13,6 +13,7 @@ AIにSNSの投稿を任せたい小さな事業者に向けて、家庭菜園の
 | `/` | `index.md` | サイトの入口。6ヶ月の実績、知りたいこと別の入口、最新週の数字 |
 | `/ai-x-operation` | `docs/ai-x-account-6-months.md` | AIに任せたことと人に残った仕事、費用 |
 | `/x-impressions-drop` | `docs/x-impressions-drop.md` | 先に直す所を選ぶ表、減ったときに見る4項目 |
+| `/ai-posts-sound-the-same` | `docs/ai-posts-sound-the-same.md` | AIの投稿が毎回同じになる原因と、見直した3つ |
 | `/sns-weekly-review` | `docs/weekly-review-template.md` | 週1回の振り返りシートと記入例 |
 | `/weekly` | `docs/weekly-reports.md` | 週報の一覧 |
 | `/weekly/2026-w48` など | `docs/weekly-report-2026-w48.md` など | 週ごとの振り返り |

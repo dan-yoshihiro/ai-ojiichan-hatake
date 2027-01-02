@@ -102,6 +102,7 @@ const LEGACY_REDIRECTS: Record<string, string> = {
 // サイト内の導線と sitemap はこちらに統一する。
 const READER_ROUTES: Record<string, string> = {
   '/ai-x-operation': '/docs/ai-x-account-6-months.md',
+  '/ai-posts-sound-the-same': '/docs/ai-posts-sound-the-same.md',
   '/sns-weekly-review': '/docs/weekly-review-template.md',
   '/weekly': '/docs/weekly-reports.md',
   '/x-impressions-drop': '/docs/x-impressions-drop.md',
