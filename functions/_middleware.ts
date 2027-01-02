@@ -336,6 +336,14 @@ function buildJsonLd(title: string, description: string, rawPath: string, canoni
     },
     keywords: 'AI SNS自動投稿, X自動投稿, 事業者SNS運用, AIペルソナ運用, X運用実測',
   };
+  // 検索結果のサイト名が「Cloudflare」と出ていたため、トップにだけサイト名を書く（2027-01-02）。
+  // Google はトップページの WebSite の name を見る。どの名前を出すかは Google が決める
+  if (rawPath === '/index.md') {
+    return JSON.stringify([
+      { '@context': 'https://schema.org', '@type': 'WebSite', name: SITE_NAME, url: canonicalUrl, inLanguage: 'ja' },
+      ld,
+    ]);
+  }
   return JSON.stringify(ld);
 }
 
