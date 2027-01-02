@@ -454,7 +454,7 @@ h1[data-w],h1[data-w] span,h2[data-w],h3[data-w],strong[data-w],.three span,.nex
 .route-card{display:grid;grid-template-columns:104px 1fr;gap:4px 14px;align-content:center}
 .route-card::before{content:"";grid-row:1/3;height:80px;border-radius:8px;background:var(--e) center/cover;transition:opacity .15s}.route-card:hover::before{opacity:.8}
 .route-q{align-self:end;font-weight:700;font-size:17px;line-height:1.5;color:var(--link);text-wrap:balance}.route-a{align-self:start;font-size:14px;line-height:1.6;text-wrap:balance}
-[href="/ai-x-operation"]{--e:url(/static/entry-split.svg)}[href^="/x-impressions-drop"]{--e:url(/static/entry-drop.svg)}[href="/sns-weekly-review"],.next a[href^="/weekly/"]{--e:url(/static/entry-sheet.svg)}[href="/weekly"]{--e:url(/static/entry-weekly.svg)}
+[href="/ai-x-operation"]{--e:url(/static/entry-split.svg)}[href^="/x-impressions-drop"]{--e:url(/static/entry-drop.svg)}[href="/sns-weekly-review"],.next a[href^="/weekly/"]{--e:url(/static/entry-sheet.svg)}[href="/weekly"]{--e:url(/static/entry-weekly.svg)}[href="/ai-posts-sound-the-same"]{--e:url(/static/entry-same.svg)}
 .next a:not([href="/"])::before{background:var(--e) center/cover}
 @media(min-width:760px){.route-grid{grid-template-columns:1fr 1fr;gap:40px 48px}.route-card{grid-template-columns:1fr;gap:4px}.route-card::before{grid-row:auto;height:auto;aspect-ratio:2/1;margin-bottom:12px;border-radius:12px}.route-q{font-size:22px}}
 /* 6ヶ月で分かったこと。絵は入口と同じ描き方の小さな1枚。スマホは絵の横に題名、説明は下に幅いっぱい */
@@ -618,6 +618,8 @@ p:has(>.solo){margin-top:24px}
 /* PCの入口：絵が中央にあるので、文も中央。矢印は右端 */
 @media(min-width:760px){.route-card,.next a{position:relative;grid-template-columns:1fr;padding-right:0;text-align:center}.route-card::before,.next a::before{margin-right:0}.route-card>span,.next a>*{margin:0 56px}.next a{font-size:16px}.route-card::after,.next a::after{position:absolute;right:16px;bottom:14px}.route-card::after{bottom:26px}}
 @media(min-width:760px) and (max-width:959px){.route-card>span,.next a>*{margin:0 44px}.route-card::after,.next a::after{width:28px;height:28px;right:10px;background-size:15px}}
+/* 入口が奇数のとき、最後の1枚は2列分の幅で横に並べる */
+@media(min-width:760px){.route-card:last-child:nth-child(odd){grid-column:1/-1;grid-template-columns:1fr 1fr}.route-card:last-child:nth-child(odd)::before{grid-column:1;grid-row:1/3}.route-card:last-child:nth-child(odd)>span{grid-column:2}.route-card:last-child:nth-child(odd)::after{grid-row:1/3;bottom:calc(50% - 18px)}}
 @media(min-width:760px) and (max-width:959px){.next a{font-size:15px}.next a>*{margin:0 34px}.next a::after{width:24px;height:24px;right:8px;background-size:14px}}
 @media(min-width:960px){.art.plain>.prose:first-child .next a>*{margin:0 40px}.art.plain>.prose:first-child .next a::after{width:28px;height:28px;right:10px;background-size:15px}}
 .next li{display:grid}@media(min-width:760px){.next a{grid-template-rows:auto 1fr;align-content:stretch}}

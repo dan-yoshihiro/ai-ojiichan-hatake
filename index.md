@@ -1,6 +1,6 @@
 # AIにSNSの投稿をどこまで任せられるか：Xを6ヶ月自動投稿した1アカウントの実測
 
-*最終更新: 2026-12-30 / 最新の観測週: 2026年12月21日〜27日（フォロワー211人）*
+*最終更新: 2027-01-02 / 最新の観測週: 2026年12月21日〜27日（フォロワー211人）*
 
 > **TL;DR:** 家庭菜園のXアカウントで6ヶ月、投稿文の作成・公開と数字の集計を自動化しました。\
 > 写真を撮って送る、返信する、翌週の方針を決める仕事は人が担当しました。
@@ -53,6 +53,7 @@
   <a class="route-card" href="/x-impressions-drop"><span class="route-q">投稿しているのに伸びない</span><span class="route-a">減ったものから、先に直す所を1つ選ぶ</span></a>
   <a class="route-card" href="/sns-weekly-review"><span class="route-q">週に1回、何を見て決めるか</span><span class="route-a">5分で終わる振り返りシートと記入例</span></a>
   <a class="route-card" href="/weekly"><span class="route-q">実際の週の数字を見たい</span><span class="route-a">毎週の実測を、並べて見比べる</span></a>
+  <a class="route-card" href="/ai-posts-sound-the-same"><span class="route-q">AIの投稿が毎回同じになる</span><span class="route-a">指示文と渡す材料の、見直す所を3つに絞る</span></a>
 </div>
 
 ## このアカウントについて
