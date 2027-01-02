@@ -516,8 +516,8 @@ h1[data-w],h1[data-w] span,h2[data-w],h3[data-w],strong[data-w],.three span,.nex
 .stack{position:relative}.stack tr{padding:16px 0;border-bottom:1px solid var(--line)}.stack tr:first-child{border-top:1px solid var(--line)}
 .prose .stack td{padding:0;border:0;min-width:0;font-size:16px;line-height:1.6;overflow-wrap:anywhere}.prose .stack td+td{margin-top:10px}.prose .stack td:empty,.prose .stack td:has(>div:empty){display:none}
 .prose .stack td:first-child{font-weight:700}
-.stack td[data-l]::before{content:attr(data-l);font-size:14px;font-weight:500;line-height:1.5;color:var(--sub)}
-.prose .stack td[data-l]{display:grid;grid-template-columns:84px minmax(0,1fr);gap:12px;align-items:baseline;text-align:left}}
+.stack td[data-l]::before{content:attr(data-l);display:block;font-size:14px;font-weight:500;line-height:1.5;color:var(--sub)}
+.prose .stack td[data-l]{text-align:left}.prose .pair td[data-l]{display:grid;grid-template-columns:84px minmax(0,1fr);gap:12px;align-items:baseline}}
 /* 矢印は文字で打たず、描いた印にする。文の最後の行に必ず付き、1つだけ次の行へ落ちない */
 :root{--arrow:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14M13 6l6 6-6 6'/%3E%3C/svg%3E")}
 p>.solo{display:inline-flex;align-items:center;gap:12px;min-height:52px;padding:10px 18px 10px 20px;border:1.5px solid var(--link);border-radius:8px;background:#fff;line-height:1.5;transition:background .15s}p>.solo:hover{text-decoration:none;background:var(--auto)}
